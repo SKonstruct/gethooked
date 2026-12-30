@@ -51,7 +51,8 @@ The 50 emote clips in `emote-wheel/res` are by Punch & Vise / Stormy and stay th
 repository's licence. Dances and music are not here, only in the author's own packs, which Emote wheel unpacks with
 [XZ for Java](https://github.com/tukaani-project/xz-java) (0BSD).
 
-The numbers in Lockbox info come from rrrrex's mod, not from the game. Not admin panel holds only the tools that work on your
+The numbers in Lockbox info come from rrrrex's mod: the game does not ship what is in a lockbox. After a game update
+[tools/Lockboxes.java](tools/Lockboxes.java) says which boxes are new. Not admin panel holds only the tools that work on your
 own computer; those that ask the server stay behind the game's own check.
 
 ## How it works

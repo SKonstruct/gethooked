@@ -1,0 +1,68 @@
+Upgrade/Lockbox
+Upgrade/Lockbox, Copper
+Upgrade/Lockbox, Gold
+Upgrade/Lockbox, Platinum
+Upgrade/Lockbox, Silver
+Upgrade/Lockbox, Steel
+Upgrade/Lockbox, Titanium
+Upgrade/Lockboxes/Character
+Upgrade/Lockboxes/Mystery
+Upgrade/Lockboxes/Slime/000
+Upgrade/Lockboxes/Slime/001
+Upgrade/Lockboxes/Slime/002
+Upgrade/Lockboxes/Slime/003
+Upgrade/Lockboxes/Slime/004
+Upgrade/Lockboxes/Slime/005
+Upgrade/Lockboxes/Slime/006
+Upgrade/Lockboxes/Slime/007
+Upgrade/Lockboxes/Slime/008
+Upgrade/Lockboxes/Slime/009
+Upgrade/Lockboxes/Slime/00A
+Upgrade/Lockboxes/Slime/00B
+Upgrade/Lockboxes/Slime/00C
+Upgrade/Lockboxes/Slime/00D
+Upgrade/Lockboxes/Slime/00E
+Upgrade/Lockboxes/Slime/00F
+Upgrade/Lockboxes/Slime/00G
+Upgrade/Lockboxes/Slime/00H
+Upgrade/Lockboxes/Slime/00I
+Upgrade/Lockboxes/Slime/00J
+Upgrade/Lockboxes/Slime/403
+Upgrade/Lockboxes/Slime/40G
+Upgrade/Lockboxes/Slime/40N
+Upgrade/Lockboxes/Slime/41C
+Upgrade/Lockboxes/Slime/41D
+Upgrade/Lockboxes/Slime/509
+Upgrade/Lockboxes/Slime/50E
+Upgrade/Lockboxes/Slime/A10
+Upgrade/Lockboxes/Slime/A12
+Upgrade/Lockboxes/Slime/A14
+Upgrade/Lockboxes/Slime/A16
+Upgrade/Lockboxes/Slime/A17
+Upgrade/Lockboxes/Slime/A18
+Upgrade/Lockboxes/Slime/A19
+Upgrade/Lockboxes/Slime/A1A
+Upgrade/Lockboxes/Slime/A1B
+Upgrade/Lockboxes/Slime/A1H
+Upgrade/Lockboxes/Slime/A1I
+Upgrade/Lockboxes/Slime/A1J
+Upgrade/Lockboxes/Slime/Amethyst
+Upgrade/Lockboxes/Slime/Aquamarine
+Upgrade/Lockboxes/Slime/B1B
+Upgrade/Lockboxes/Slime/Citrine
+Upgrade/Lockboxes/Slime/Curse
+Upgrade/Lockboxes/Slime/Dangerous
+Upgrade/Lockboxes/Slime/Diamond
+Upgrade/Lockboxes/Slime/Emerald
+Upgrade/Lockboxes/Slime/Garnet
+Upgrade/Lockboxes/Slime/Glacial
+Upgrade/Lockboxes/Slime/Hazardous
+Upgrade/Lockboxes/Slime/Hunter
+Upgrade/Lockboxes/Slime/Opal
+Upgrade/Lockboxes/Slime/Pearl
+Upgrade/Lockboxes/Slime/Peridot
+Upgrade/Lockboxes/Slime/QQQ
+Upgrade/Lockboxes/Slime/Ruby
+Upgrade/Lockboxes/Slime/Sapphire
+Upgrade/Lockboxes/Slime/Shadow
+Upgrade/Lockboxes/Slime/Turquoise

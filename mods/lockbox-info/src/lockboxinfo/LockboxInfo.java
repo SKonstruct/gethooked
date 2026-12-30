@@ -9,19 +9,16 @@ public final class LockboxInfo implements Mod {
 
     @Override public void start(ModContext game) {
         game.onPatch("text", (self, args) -> {
-            String more = about((String) game.call("nameKey", self));
+            String more = about((String) game.call("nameKey", self), (String) game.call("code", self));
             return more == null ? null : new Answer(args[0] + "\n\n" + more);
         });
     }
 
-    /** Names are keys of the game's translations: "m.gold_lockbox", or "a.b1b|m.slime_lockbox" for a slime box with its variant. */
-    static String about(String name) {
-        if (name == null) return null;
-        int bar = name.indexOf('|');
-        if (bar < 0 || !name.endsWith("m.slime_lockbox")) return Boxes.CONTENTS.get(name);
-        String variant = name.substring(0, bar);
-        if (variant.equals("a.qqq")) return Boxes.NODE_SLIME;
-        String colour = Boxes.VARIANTS.get(variant);
+    /** The name is a key of the game's translations. Every slime box with markings has the same one, and its code as the description. */
+    static String about(String name, String code) {
+        if (!"m.slime_lockbox".equals(name)) return name == null ? null : Boxes.CONTENTS.get(name);
+        if ("QQQ".equals(code)) return Boxes.NODE_SLIME;
+        String colour = code == null ? null : Boxes.VARIANTS.get(code);
         return colour == null ? null : "Colour: " + colour;
     }
 
@@ -54,10 +51,10 @@ public final class LockboxInfo implements Mod {
             + "Early Riser Ring, Dawn Bracelet, Daybreaker Band, Somnambulist's Totem, Node Field Aura";
 
         static final Map<String, String> VARIANTS = Map.ofEntries(
-            Map.entry("a.a10", "Ruby"), Map.entry("a.a12", "Peridot"), Map.entry("a.a14", "Sapphire"), Map.entry("a.a16", "Opal"), Map.entry("a.a17", "Citrine"),
-            Map.entry("a.a18", "Turquoise"), Map.entry("a.a19", "Garnet"), Map.entry("a.a1a", "Amethyst"), Map.entry("a.a1h", "Diamond"), Map.entry("a.a1i", "Emerald"),
-            Map.entry("a.a1j", "Pearl"), Map.entry("a.b1b", "Aquamarine"), Map.entry("a.40g", "Hunter"), Map.entry("a.40n", "Glacial"), Map.entry("a.41c", "Dangerous"),
-            Map.entry("a.41d", "Hazardous"), Map.entry("a.509", "Shadow"), Map.entry("a.50e", "Wicked"));
+            Map.entry("A10", "Ruby"), Map.entry("A12", "Peridot"), Map.entry("A14", "Sapphire"), Map.entry("A16", "Opal"), Map.entry("A17", "Citrine"),
+            Map.entry("A18", "Turquoise"), Map.entry("A19", "Garnet"), Map.entry("A1A", "Amethyst"), Map.entry("A1H", "Diamond"), Map.entry("A1I", "Emerald"),
+            Map.entry("A1J", "Pearl"), Map.entry("B1B", "Aquamarine"), Map.entry("40G", "Hunter"), Map.entry("40N", "Glacial"), Map.entry("41C", "Dangerous"),
+            Map.entry("41D", "Hazardous"), Map.entry("509", "Shadow"), Map.entry("50E", "Wicked"));
 
         private static String box(String common, String uncommon, String rare, String rarest) {
             return tiers("Accessory: 98.04%, Shadow Key: 1.96%\n\nAccessory", common, uncommon, rare, rarest) + COLOURS;
