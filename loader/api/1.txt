@@ -1,0 +1,83 @@
+Mod: public abstract interface com.sirdank.gethooked.api.Mod
+Mod: public abstract void com.sirdank.gethooked.api.Mod.start(com.sirdank.gethooked.api.ModContext) throws java.lang.Exception
+Mod: public default void com.sirdank.gethooked.api.Mod.stop() throws java.lang.Exception
+ModContext$Answer: public com.sirdank.gethooked.api.ModContext$Answer(java.lang.Object)
+ModContext$Answer: public java.lang.Object com.sirdank.gethooked.api.ModContext$Answer.value()
+ModContext$Answer: public static final record com.sirdank.gethooked.api.ModContext$Answer
+ModContext$ChatLine: public boolean com.sirdank.gethooked.api.ModContext$ChatLine.whisper()
+ModContext$ChatLine: public com.sirdank.gethooked.api.ModContext$ChatLine(java.lang.String,java.lang.String,java.lang.String,java.lang.String,boolean)
+ModContext$ChatLine: public java.lang.String com.sirdank.gethooked.api.ModContext$ChatLine.channel()
+ModContext$ChatLine: public java.lang.String com.sirdank.gethooked.api.ModContext$ChatLine.key()
+ModContext$ChatLine: public java.lang.String com.sirdank.gethooked.api.ModContext$ChatLine.speaker()
+ModContext$ChatLine: public java.lang.String com.sirdank.gethooked.api.ModContext$ChatLine.text()
+ModContext$ChatLine: public static final record com.sirdank.gethooked.api.ModContext$ChatLine
+ModContext$Drag: public abstract static interface com.sirdank.gethooked.api.ModContext$Drag
+ModContext$Drag: public abstract void com.sirdank.gethooked.api.ModContext$Drag.moved(int,int,boolean)
+ModContext$HudText: public abstract static interface com.sirdank.gethooked.api.ModContext$HudText
+ModContext$HudText: public abstract void com.sirdank.gethooked.api.ModContext$HudText.set(java.lang.String)
+ModContext$Panel: public abstract boolean com.sirdank.gethooked.api.ModContext$Panel.showing()
+ModContext$Panel: public abstract static interface com.sirdank.gethooked.api.ModContext$Panel
+ModContext$Panel: public abstract void com.sirdank.gethooked.api.ModContext$Panel.button(int,int,int,int,java.lang.String,java.lang.Runnable)
+ModContext$Panel: public abstract void com.sirdank.gethooked.api.ModContext$Panel.clear()
+ModContext$Panel: public abstract void com.sirdank.gethooked.api.ModContext$Panel.field(int,int,int,int,java.lang.String,java.util.function.Consumer<java.lang.String>)
+ModContext$Panel: public abstract void com.sirdank.gethooked.api.ModContext$Panel.handle(int,int,int,int,java.lang.String,com.sirdank.gethooked.api.ModContext$Drag)
+ModContext$Panel: public abstract void com.sirdank.gethooked.api.ModContext$Panel.keys(boolean)
+ModContext$Panel: public abstract void com.sirdank.gethooked.api.ModContext$Panel.show(boolean)
+ModContext$Panel: public abstract void com.sirdank.gethooked.api.ModContext$Panel.text(int,int,int,int,java.lang.String)
+ModContext$PatchHandler: public abstract com.sirdank.gethooked.api.ModContext$Answer com.sirdank.gethooked.api.ModContext$PatchHandler.call(java.lang.Object,java.lang.Object[]) throws java.lang.Throwable
+ModContext$PatchHandler: public abstract static interface com.sirdank.gethooked.api.ModContext$PatchHandler
+ModContext$Place: public boolean com.sirdank.gethooked.api.ModContext$Place.level()
+ModContext$Place: public com.sirdank.gethooked.api.ModContext$Place(int,java.lang.String,boolean)
+ModContext$Place: public int com.sirdank.gethooked.api.ModContext$Place.id()
+ModContext$Place: public java.lang.String com.sirdank.gethooked.api.ModContext$Place.type()
+ModContext$Place: public static final record com.sirdank.gethooked.api.ModContext$Place
+ModContext$Settings: public abstract int com.sirdank.gethooked.api.ModContext$Settings.number(java.lang.String)
+ModContext$Settings: public abstract java.lang.String com.sirdank.gethooked.api.ModContext$Settings.get(java.lang.String)
+ModContext$Settings: public abstract java.lang.String com.sirdank.gethooked.api.ModContext$Settings.get(java.lang.String,java.lang.String)
+ModContext$Settings: public abstract java.util.Set<java.lang.String> com.sirdank.gethooked.api.ModContext$Settings.keys()
+ModContext$Settings: public abstract static interface com.sirdank.gethooked.api.ModContext$Settings
+ModContext$Settings: public abstract void com.sirdank.gethooked.api.ModContext$Settings.set(java.lang.String,java.lang.String)
+ModContext$Settings: public default boolean com.sirdank.gethooked.api.ModContext$Settings.on(java.lang.String)
+ModContext$Status: public com.sirdank.gethooked.api.ModContext$Status(java.lang.String,float)
+ModContext$Status: public float com.sirdank.gethooked.api.ModContext$Status.secondsLeft()
+ModContext$Status: public java.lang.String com.sirdank.gethooked.api.ModContext$Status.name()
+ModContext$Status: public static final record com.sirdank.gethooked.api.ModContext$Status
+ModContext$Subscription: public abstract static interface com.sirdank.gethooked.api.ModContext$Subscription
+ModContext$Subscription: public abstract void com.sirdank.gethooked.api.ModContext$Subscription.cancel()
+ModContext: public abstract boolean com.sirdank.gethooked.api.ModContext.focused()
+ModContext: public abstract boolean com.sirdank.gethooked.api.ModContext.has(java.lang.String)
+ModContext: public abstract boolean com.sirdank.gethooked.api.ModContext.held(int)
+ModContext: public abstract boolean com.sirdank.gethooked.api.ModContext.is(java.lang.String,java.lang.Object)
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$HudText com.sirdank.gethooked.api.ModContext.hudLine(java.lang.String)
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$HudText com.sirdank.gethooked.api.ModContext.hudText(int,int,java.lang.String)
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$Panel com.sirdank.gethooked.api.ModContext.panel(java.lang.String,int,int)
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$Settings com.sirdank.gethooked.api.ModContext.settings()
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$Subscription com.sirdank.gethooked.api.ModContext.command(java.lang.String,java.util.function.Function<java.lang.String, java.lang.String>)
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$Subscription com.sirdank.gethooked.api.ModContext.freeCamera(float,float,float,float)
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$Subscription com.sirdank.gethooked.api.ModContext.hideChat(java.util.function.Predicate<com.sirdank.gethooked.api.ModContext$ChatLine>)
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$Subscription com.sirdank.gethooked.api.ModContext.onChat(java.util.function.Consumer<com.sirdank.gethooked.api.ModContext$ChatLine>)
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$Subscription com.sirdank.gethooked.api.ModContext.onKey(java.util.function.Consumer<java.lang.Integer>)
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$Subscription com.sirdank.gethooked.api.ModContext.onPatch(java.lang.String,com.sirdank.gethooked.api.ModContext$PatchHandler)
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$Subscription com.sirdank.gethooked.api.ModContext.onPlace(java.util.function.Consumer<com.sirdank.gethooked.api.ModContext$Place>)
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$Subscription com.sirdank.gethooked.api.ModContext.onSettings(java.lang.Runnable)
+ModContext: public abstract com.sirdank.gethooked.api.ModContext$Subscription com.sirdank.gethooked.api.ModContext.onTick(java.util.function.Consumer<java.lang.Float>)
+ModContext: public abstract int com.sirdank.gethooked.api.ModContext.crowns()
+ModContext: public abstract int com.sirdank.gethooked.api.ModContext.ping()
+ModContext: public abstract interface com.sirdank.gethooked.api.ModContext
+ModContext: public abstract java.lang.Object com.sirdank.gethooked.api.ModContext.call(java.lang.String,java.lang.Object,java.lang.Object...) throws java.lang.Throwable
+ModContext: public abstract java.lang.Object com.sirdank.gethooked.api.ModContext.knight()
+ModContext: public abstract java.lang.Object com.sirdank.gethooked.api.ModContext.scene()
+ModContext: public abstract java.lang.String com.sirdank.gethooked.api.ModContext.id()
+ModContext: public abstract java.lang.String com.sirdank.gethooked.api.ModContext.levelKind()
+ModContext: public abstract java.lang.String com.sirdank.gethooked.api.ModContext.placeTitle()
+ModContext: public abstract java.lang.String com.sirdank.gethooked.api.ModContext.why(java.lang.String)
+ModContext: public abstract java.nio.file.Path com.sirdank.gethooked.api.ModContext.folder()
+ModContext: public abstract java.util.List<com.sirdank.gethooked.api.ModContext$Status> com.sirdank.gethooked.api.ModContext.statuses()
+ModContext: public abstract java.util.List<java.util.List<java.lang.String>> com.sirdank.gethooked.api.ModContext.emotes()
+ModContext: public abstract java.util.List<java.util.List<java.lang.String>> com.sirdank.gethooked.api.ModContext.places()
+ModContext: public abstract java.util.Map<java.lang.String, java.lang.Integer> com.sirdank.gethooked.api.ModContext.items()
+ModContext: public abstract void com.sirdank.gethooked.api.ModContext.alert(java.lang.String,java.lang.String)
+ModContext: public abstract void com.sirdank.gethooked.api.ModContext.emote(java.lang.String)
+ModContext: public abstract void com.sirdank.gethooked.api.ModContext.go(java.lang.String)
+ModContext: public abstract void com.sirdank.gethooked.api.ModContext.log(java.lang.String)
+ModContext: public abstract void com.sirdank.gethooked.api.ModContext.say(java.lang.String)

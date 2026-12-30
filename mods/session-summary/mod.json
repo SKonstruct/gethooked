@@ -1,0 +1,6 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "session-summary", "name": "Session summary", "version": "1.0.0",
+  "author": "SKonstruct", "description": "/session shows how long you have played since the game started, how many levels you visited, how long you were in levels and in Haven, and what changed in your crowns.",
+  "entry": "session.SessionSummary",
+  "requires": ["place", "place.title", "tick", "chat.command"]
+}}

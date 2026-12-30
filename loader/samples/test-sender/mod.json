@@ -1,0 +1,1 @@
+{"mod": {"type": "code", "api": 1, "id": "test-sender", "version": "1.0.0", "entry": "sample.bad.Sender", "uses": ["game", "reflection", "messages"]}}

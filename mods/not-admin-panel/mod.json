@@ -1,0 +1,21 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "not-admin-panel", "name": "Not admin panel", "version": "1.0.1",
+  "author": "SKonstruct, idea by rrrrex", "description": "F3 opens a window that saves the map you are on to a file and opens the game's config and resource editors. F4 shows network statistics.",
+  "entry": "adminpanel.NotAdminPanel", "uses": ["game"],
+  "requires": ["@context", "@stats", "@panel.new", "@panel.tools", "@saver.new"],
+  "symbols": {
+    "keys": {"kind": "class", "package": "com.threerings.projectx.client", "strings": ["yyyy-MM-dd_HH-mm-ss"], "members": [{"kind": "method", "name": "keyPressed"}, {"kind": "method", "name": "keyReleased"}, {"kind": "field", "name": "_ctx"}]},
+    "keys.pressed": {"kind": "method", "in": "@keys", "name": "keyPressed", "params": ["long", "int", "float"], "returns": "void"},
+    "context": {"kind": "field", "in": "@keys", "name": "_ctx"},
+    "layers": {"kind": "class", "package": "com.threerings.opengl", "members": [{"kind": "method", "name": "addRoot"}, {"kind": "method", "name": "removeRoot"}, {"kind": "method", "name": "getCamera"}]},
+    "layers.add": {"kind": "method", "in": "@layers", "name": "addRoot"},
+    "layers.remove": {"kind": "method", "in": "@layers", "name": "removeRoot"},
+    "stats": {"kind": "method", "in": "@keys", "params": [], "returns": "void", "calls": ["@layers.add", "@layers.remove"]},
+    "panel": {"kind": "class", "name": "com.threerings.projectx.admin.client.AdminDashboard"},
+    "panel.new": {"kind": "method", "in": "@panel", "name": "<init>", "params": ["*"]},
+    "panel.tools": {"kind": "field", "in": "@panel", "name": "_tools"},
+    "saver": {"kind": "class", "name": "com.threerings.projectx.admin.client.SceneSaver"},
+    "saver.new": {"kind": "method", "in": "@saver", "name": "<init>", "params": ["*", "@panel"]}
+  },
+  "patches": {"key": {"in": "@keys.pressed", "at": "enter"}}
+}}

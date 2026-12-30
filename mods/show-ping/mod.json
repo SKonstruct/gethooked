@@ -1,0 +1,6 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "show-ping", "name": "Show ping", "version": "1.0.0",
+  "author": "SKonstruct, idea by Leego (Spiral Studio)", "description": "Shows the delay of your connection in milliseconds at the top left.",
+  "entry": "showping.ShowPing",
+  "requires": ["ping", "tick", "hud"]
+}}

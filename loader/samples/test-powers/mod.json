@@ -1,0 +1,17 @@
+{"mod": {"type": "code", "api": 1, "id": "test-powers", "version": "1.0.0", "entry": "sample.powers.Powers", "uses": ["game"],
+  "requires": ["camera", "@flavor"],
+  "symbols": {
+    "original": {"kind": "class", "name": "com.threerings.projectx.item.config.ItemConfig$Original"},
+    "flavor": {"kind": "method", "in": "@original", "name": "getFlavorKey", "params": [], "returns": "String"},
+    "name": {"kind": "method", "in": "@original", "name": "getNameKey", "params": [], "returns": "String"},
+    "nameKey": {"kind": "field", "in": "@original", "name": "nameKey"},
+    "fieldOfView": {"kind": "method", "name": "getFieldOfView", "params": [], "returns": "float", "in": "@handler"},
+    "handler": {"kind": "class", "superOf": "@orbit"},
+    "coords": {"kind": "class", "name": "com.threerings.math.SphereCoords"},
+    "coords.new": {"kind": "method", "in": "@coords", "name": "<init>", "params": ["float", "float", "float"]},
+    "distance": {"kind": "field", "in": "@coords", "name": "distance"},
+    "say": {"kind": "method", "in": "@chat", "name": "xlate", "params": ["String", "String"], "returns": "String"}},
+  "patches": {
+    "limits": {"in": "@orbit.setCoordLimits", "at": "enter", "args": true},
+    "text": {"in": "@flavor", "at": "exit", "result": true},
+    "number": {"in": "@fieldOfView", "at": "exit", "result": true}}}}

@@ -1,0 +1,4 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "99.0.0", "id": "test-newer", "name": "Test: needs a later gethooked", "version": "1.0.0",
+  "entry": "sample.newer.Newer"
+}}

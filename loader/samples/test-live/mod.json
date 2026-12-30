@@ -1,0 +1,10 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.0.0", "id": "test-live", "name": "Test: switched and set while the game runs", "version": "1.0.0",
+  "entry": "sample.live.Live",
+  "uses": ["game"],
+  "requires": ["place"],
+  "settings": [
+    {"key": "loud", "name": "Loud", "type": "switch", "default": false},
+    {"key": "style", "name": "Style", "type": "choice", "options": ["thin", "wide"], "default": "thin"}
+  ]
+}}

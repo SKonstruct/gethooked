@@ -1,0 +1,6 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "free-camera", "name": "Free camera", "version": "1.0.1",
+  "author": "SKonstruct, idea by rrrrex", "description": "Hold Ctrl and Shift, then drag with the left mouse button to turn and tilt the camera and use the wheel to zoom.",
+  "entry": "freecamera.FreeCamera",
+  "requires": ["camera"]
+}}

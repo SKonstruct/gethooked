@@ -1,0 +1,15 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.0.0", "id": "run-splits", "name": "Run splits", "version": "1.0.0",
+  "author": "SKonstruct", "description": "Times every level and the whole run, and keeps your best time for each. /splits shows the current or last run, /splits best your best times.",
+  "entry": "runsplits.RunSplits",
+  "requires": ["place", "place.title", "tick", "hud", "chat.command"],
+  "settings": [
+    {"key": "show", "name": "Show the times on screen", "type": "switch", "default": true},
+    {"key": "tell", "name": "Write a line in chat after each level", "hint": "Only you see it.", "type": "switch", "default": true}],
+  "symbols": {
+    "end": {"kind": "method", "in": "com.threerings.projectx.dungeon.client.EndOfLevelWindow", "name": "wasAdded", "params": [], "returns": "void"},
+    "mission": {"kind": "class", "package": "com.threerings.projectx.mission.client", "strings": ["ui/mission/parts/part_missioncomplete.dat", "ui/mission/parts/interface_missioncomplete-fx.dat"]},
+    "mission.added": {"kind": "method", "in": "@mission", "name": "wasAdded", "params": [], "returns": "void"}
+  },
+  "patches": {"end": {"in": "@end", "at": "enter"}, "mission": {"in": "@mission.added", "at": "enter"}}
+}}

@@ -1,0 +1,12 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "chat-log", "name": "Chat counter", "version": "1.0.0",
+  "entry": "sample.chatlog.ChatLog",
+  "requires": ["chat.receive"],
+  "after": ["hello-command"],
+  "symbols": {
+    "clear": {"kind": "method", "in": "@chat.game", "name": "init", "params": [], "returns": "void"}
+  },
+  "patches": {
+    "chat-ready": {"in": "@clear", "at": "exit"}
+  }
+}}

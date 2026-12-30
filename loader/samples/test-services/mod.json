@@ -1,0 +1,8 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "test-services", "name": "Test: shared services", "version": "1.0.0",
+  "entry": "sample.services.Services", "requires": ["chat.receive"],
+  "settings": [
+    {"key": "word", "name": "Word", "type": "text", "default": "quiet"},
+    {"key": "many", "name": "Many", "type": "number", "default": 7, "min": 1, "max": 9},
+    {"key": "loud", "name": "Loud", "type": "switch", "default": true}]
+}}

@@ -1,0 +1,12 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "lockbox-info", "name": "Lockbox info", "version": "1.0.1",
+  "author": "SKonstruct, after a mod by rrrrex", "description": "The text of a lockbox lists what can be inside and how likely it is. The numbers come from that mod, not from the game.",
+  "entry": "lockboxinfo.LockboxInfo", "uses": ["game"],
+  "symbols": {
+    "lockbox": {"kind": "class", "name": "com.threerings.projectx.item.config.ItemConfig$Lockbox"},
+    "text": {"kind": "method", "in": "@lockbox", "returns": "String", "params": ["*", "*", "com.threerings.projectx.item.data.Item"], "strings": ["m.box_variant"]},
+    "nameKey": {"kind": "method", "in": "com.threerings.projectx.item.config.ItemConfig$Original", "name": "getNameKey", "params": [], "returns": "String"}
+  },
+  "requires": ["@nameKey"],
+  "patches": {"text": {"in": "@text", "at": "exit", "result": true}}
+}}

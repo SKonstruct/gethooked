@@ -1,0 +1,3 @@
+{"mod": {"type": "code", "api": 1, "id": "test-net-patch", "version": "1.0.0", "entry": "sample.bad.NetPatch",
+  "symbols": {"off": {"kind": "method", "in": "com.threerings.presents.client.Client", "name": "<init>", "params": ["*", "*"]}},
+  "patches": {"net": {"in": "@off", "at": "exit"}}}}

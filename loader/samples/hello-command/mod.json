@@ -1,0 +1,5 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "hello-command", "name": "Hello command", "version": "1.0.0",
+  "entry": "sample.hello.Hello",
+  "requires": ["chat.command"]
+}}

@@ -1,0 +1,1 @@
+{"mod": {"type": "code", "api": 1, "id": "test-input-frame", "version": "1.0.0", "entry": "sample.bad.InputName", "uses": ["game", "input", "reflection"]}}

@@ -1,0 +1,11 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.0.0", "id": "note", "name": "Note", "version": "1.0.0",
+  "author": "you", "description": "Keeps one line of text for you, in a window and next to your name.",
+  "entry": "sample.note.Note",
+  "requires": ["keys", "tick", "hud", "panel", "panel.field"],
+  "settings": [
+    {"key": "key", "name": "Key", "hint": "Opens and closes the window. One letter.", "type": "text", "default": "N"},
+    {"key": "show", "name": "Next to the name", "type": "switch", "default": true},
+    {"key": "case", "name": "Letters", "type": "choice", "options": ["as written", "large"], "default": "as written"}
+  ]
+}}

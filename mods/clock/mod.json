@@ -1,0 +1,10 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.0.0", "id": "clock", "name": "Clock and break reminder", "version": "1.0.0",
+  "author": "SKonstruct", "description": "Shows the time at the top left and reminds you to take a break after a time you choose.",
+  "entry": "clock.Clock",
+  "requires": ["tick", "hud", "chat.command", "place"],
+  "settings": [
+    {"key": "show", "name": "Show the time", "type": "switch", "default": true},
+    {"key": "24h", "name": "24-hour clock", "type": "switch", "default": true},
+    {"key": "minutes", "name": "Minutes until a break", "hint": "0 for no reminder.", "type": "number", "default": 60, "min": 0, "max": 600}]
+}}

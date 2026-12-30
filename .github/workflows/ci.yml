@@ -1,0 +1,262 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+# A newer push to the same pull request supersedes the older run; runs on main are never cancelled.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    name: desktop (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+        working-directory: skgfx/desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+          cache-dependency-path: skgfx/desktop/pom.xml
+
+      # The reference GLSL compiler: SkGfxShadersTest compiles the post-processing shaders with it when it is there.
+      - name: Install glslang
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y glslang-tools
+
+      - name: Build and test
+        if: runner.os != 'Windows'
+        run: ./mvnw -B verify
+
+      # Without unzip (Git Bash there has none) mvnw downloads the .tar.gz, which cannot match the .zip's checksum.
+      - name: Build and test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: .\mvnw.cmd -B verify
+
+      - name: Upload agent jar
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: skgfx-agent
+          path: skgfx/desktop/target/skgfx-agent.jar
+          if-no-files-found: error
+
+  loader:
+    name: loader (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+        working-directory: loader
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - run: ./build.sh
+
+      - run: ./smoke.sh
+
+      - run: ./package.sh
+
+      - name: Upload the packages
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gethooked
+          path: loader/out/release
+          if-no-files-found: error
+
+  # A version tag publishes both as one GitHub Release once everything passed on all three systems. A published version
+  # is never replaced: launchers and the mods' index pin its files by SHA-256, so a mistake gets a new tag. The tag must be
+  # v<VERSION>. Nothing is committed or pushed.
+  release:
+    name: release
+    if: github.ref_type == 'tag'
+    needs: [desktop, loader]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: gethooked
+          path: release
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: skgfx-agent
+          path: release
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(cat VERSION)
+          agent=$(sed -n 's|^  <version>\(.*\)</version>$|\1|p' skgfx/desktop/pom.xml | head -1)
+          [ "v$version" = "$TAG" ] && [ "$agent" = "$version" ] || { echo "tag $TAG, VERSION $version and skgfx/desktop/pom.xml $agent differ" >&2; exit 1; }
+          cd release
+          sha256sum --check SHA256SUMS.txt
+          [ -s skgfx-agent.jar ] || { echo "no agent jar was downloaded" >&2; exit 1; }
+          # The settings schema (options and presets) the launchers build their screens from.
+          cp ../skgfx/desktop/src/main/resources/skgfx-settings.json .
+          rm SHA256SUMS.txt
+          sha256sum * > ../SHA256SUMS.txt && mv ../SHA256SUMS.txt .
+          # No --clobber: an existing release fails here instead of being replaced.
+          gh release create "$TAG" * --repo "$GITHUB_REPOSITORY" --title "gethooked $version" --generate-notes --verify-tag
+
+  mods:
+    name: mods
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - run: loader/build.sh && mods/build.py
+
+  # What is published is built with the released gethooked, not with this commit's. Before VERSION is released there is
+  # nothing to build with: that tag's own run publishes the mods then.
+  mods-build:
+    name: mods (for the index)
+    if: ${{ !cancelled() && github.event_name == 'push' && needs.mods.result == 'success' && (needs.release.result == 'success' || needs.release.result == 'skipped') }}
+    needs: [mods, release]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      ready: ${{ steps.jar.outputs.ready }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Fetch the released gethooked
+        id: jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(cat VERSION)"
+          if ! gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[].tag_name' > "$RUNNER_TEMP/tags"; then exit 1; fi
+          if ! grep -qxF "$tag" "$RUNNER_TEMP/tags"; then echo "$tag is not released yet: the mods wait for it"; exit 0; fi
+          gh release download "$tag" --pattern gethooked.jar --pattern SHA256SUMS.txt --dir "$RUNNER_TEMP/jar"
+          cd "$RUNNER_TEMP/jar" && grep ' gethooked.jar$' SHA256SUMS.txt | sha256sum --check
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+
+      # An exact version: another compiler could write other bytes for the same source.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: steps.jar.outputs.ready
+        with:
+          distribution: temurin
+          java-version: '25.0.3'
+
+      - if: steps.jar.outputs.ready
+        run: mods/build.py --gethooked "$RUNNER_TEMP/jar/gethooked.jar"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.jar.outputs.ready
+        with:
+          name: mods
+          path: mods/out/dist
+          if-no-files-found: error
+
+  # The rolling release "mods": the zips of every version, never replaced, and index.json, written last.
+  mods-publish:
+    name: publish the mods
+    if: ${{ !cancelled() && needs.mods-build.result == 'success' && needs.mods-build.outputs.ready }}
+    needs: mods-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: mods-publish
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: mods
+          path: dist
+
+      - name: Publish
+        run: |
+          gh release view mods >/dev/null 2>&1 || gh release create mods --prerelease --title "Code mods" \
+            --notes "Built from source by CI. Launchers read index.json; every zip is listed there with its SHA-256."
+          gh release view mods --json assets --jq '.assets[] | .name + " " + .digest' > there
+          cd dist
+          for f in *.zip; do
+            have=$(sed -n "s/^$f sha256://p" ../there)
+            want=$(sha256sum "$f" | cut -d' ' -f1)
+            if [ -z "$have" ]; then gh release upload mods "$f"
+            elif [ "$have" != "$want" ]; then echo "$f is published with other contents: give the mod a new version" >&2; exit 1
+            fi
+          done
+          gh release upload mods index.json --clobber
+
+  # The C present pass is only compiled here (it needs a gl4es and a GL ES context to run): this catches syntax errors,
+  # missing declarations and new warnings before the Android and iOS apps do.
+  mobile-linux:
+    name: mobile (gcc and clang, GLES headers)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install the OpenGL ES headers and the reference GLSL compiler
+        run: sudo apt-get update && sudo apt-get install -y libgles2-mesa-dev glslang-tools
+
+      - name: Compile (gnu11, because clock_gettime and CLOCK_MONOTONIC are POSIX)
+        run: |
+          for cc in gcc clang; do
+            echo "== $cc"
+            $cc -std=gnu11 -Wall -Wextra -fsyntax-only -I skgfx/mobile skgfx/mobile/skgfx.c
+          done
+
+      - name: Compile the embedded GLSL ES shaders with glslangValidator
+        run: python3 skgfx/mobile/tools/validate_shaders.py
+
+  mobile-ios:
+    name: mobile (iOS SDK)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compile for device and simulator
+        run: |
+          for sdk in iphoneos iphonesimulator; do
+            echo "== $sdk"
+            xcrun --sdk $sdk clang -fsyntax-only -Wall -Wextra -Werror -DGLES_SILENCE_DEPRECATION -I skgfx/mobile skgfx/mobile/skgfx.c
+          done

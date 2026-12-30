@@ -1,0 +1,7 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.0.0", "id": "five-stars", "name": "Five stars", "version": "1.0.0",
+  "author": "you", "description": "Type /stars, or /stars 3, for your gear with that many stars.",
+  "entry": "sample.stars.FiveStars",
+  "uses": ["game"],
+  "requires": ["chat.command", "scene", "@player.items", "@item.name", "@item.config", "@item.stars"]
+}}

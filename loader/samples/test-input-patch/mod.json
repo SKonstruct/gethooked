@@ -1,0 +1,12 @@
+{"mod": {"type": "code", "api": 1, "id": "test-input-patch", "version": "1.0.0", "entry": "sample.bad.InputPatch",
+  "symbols": {
+    "base": {"kind": "class", "members": [{"kind": "method", "returns": "com.threerings.tudey.data.InputFrame", "params": ["int", "float", "float", "int"]}, {"kind": "method", "name": "mouseEntered"}, {"kind": "method", "name": "tick"}]},
+    "own": {"kind": "class", "super": "@base", "package": "com.threerings.projectx.client", "members": [{"kind": "method", "returns": "com.threerings.tudey.data.InputFrame"}]},
+    "townclass": {"kind": "class", "super": "@own", "package": "com.threerings.projectx.town"},
+    "frame": {"kind": "method", "in": "@own", "returns": "com.threerings.tudey.data.InputFrame", "params": ["int", "float", "float", "int"]},
+    "key": {"kind": "method", "in": "@base", "name": "keyPressed", "params": ["long", "int", "float"]},
+    "turn": {"kind": "method", "in": "@base", "returns": "float", "params": ["float"]},
+    "made": {"kind": "method", "in": "com.threerings.tudey.data.InputFrame", "name": "<init>", "params": ["int", "float", "float", "int"]},
+    "town": {"kind": "method", "in": "@townclass", "name": "<init>"}},
+  "patches": {"frame": {"in": "@frame", "at": "enter", "cancel": true}, "key": {"in": "@key", "at": "enter", "cancel": true},
+    "turn": {"in": "@turn", "at": "enter", "cancel": true}, "made": {"in": "@made", "at": "exit"}, "town": {"in": "@town", "at": "exit"}}}}

@@ -1,0 +1,10 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "no-loading-fade", "name": "No loading fade", "version": "1.0.1",
+  "author": "SKonstruct, idea by rrrrex", "description": "Loading screens come and go at once, without the second of fading before and after.",
+  "entry": "nofade.NoFade",
+  "symbols": {
+    "phases": {"kind": "class", "package": "com.threerings.opengl", "strings": ["Invalid phase parameter."], "members": [{"kind": "method", "name": "tick"}]},
+    "phases.tick": {"kind": "method", "in": "@phases", "name": "tick", "params": ["float"], "returns": "void"}
+  },
+  "patches": {"step": {"in": "@phases.tick", "at": "enter", "args": true}}
+}}

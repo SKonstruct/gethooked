@@ -1,0 +1,32 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.0.0", "id": "knight-book", "name": "Knight book", "version": "1.0.0",
+  "author": "SKonstruct, idea from Knight Book by The-Ball", "description": "Two journals of your own. /monstrology counts the monsters you helped to defeat, with a title for each. /mastery ranks you from 1 to 30 by the swords, guns, bombs and armour you brought to level 10. A sword or handgun with 25 defeats to its name glows; only you see it.",
+  "entry": "knightbook.KnightBook",
+  "uses": ["game", "files"],
+  "requires": ["place", "tick", "player", "panel", "chat.command", "@hit", "@change", "knight"],
+  "settings": [
+    {"key": "tell", "name": "Write a line in chat for a new title or rank", "hint": "Only you see it.", "type": "switch", "default": true},
+    {"key": "glow", "name": "Glow on a practised weapon", "hint": "A sword or handgun with 25 defeats to its name glows in your hand. Only you see it.", "type": "switch", "default": true}
+  ],
+  "symbols": {
+    "monster": {"kind": "class", "package": "com.threerings.projectx.dungeon", "strings": ["particle/fx_gethit_monster-scaled.dat"]},
+    "hit": {"kind": "method", "in": "@monster", "params": ["com.threerings.projectx.dungeon.data.effect.DamageEffect"], "returns": "void"},
+    "change": {"kind": "method", "in": "@monster", "params": ["com.threerings.tudey.data.actor.Actor"], "returns": "void", "strings": ["item/drop/icon.dat"]},
+    "hit.source": {"kind": "field", "in": "com.threerings.projectx.dungeon.data.effect.DamageEffect", "name": "_sourceId", "type": "int"},
+    "hit.heal": {"kind": "field", "in": "com.threerings.projectx.dungeon.data.effect.DamageEffect", "name": "_heal", "type": "boolean"},
+    "monster.actor": {"kind": "field", "in": "@monster", "name": "_actor"},
+    "actor.config": {"kind": "method", "in": "com.threerings.tudey.data.actor.Actor", "params": [], "returns": "com.threerings.tudey.config.ActorConfig$Original"},
+    "monster.health": {"kind": "field", "in": "com.threerings.projectx.dungeon.data.actor.Monster", "name": "_healthPct", "type": "float"},
+    "monster.property": {"kind": "field", "in": "com.threerings.projectx.dungeon.config.DungeonActorConfig$Monster", "name": "property"},
+    "about": {"kind": "class", "name": "com.threerings.projectx.config.DescriptionConfig"},
+    "about.name": {"kind": "field", "in": "@about", "name": "dname", "type": "String"},
+    "about.bundle": {"kind": "method", "in": "@about", "params": [], "returns": "String", "strings": ["projectx"]},
+    "item.level": {"kind": "field", "in": "com.threerings.projectx.item.data.LevelItem", "name": "_level", "type": "int"},
+    "weapon.damage": {"kind": "field", "in": "com.threerings.projectx.item.config.ItemConfig$Weapon", "name": "attackValues"},
+    "damage.kind": {"kind": "field", "in": "com.threerings.projectx.item.config.ItemConfig$AttackValue", "name": "damageType"}
+  },
+  "patches": {
+    "hit": {"in": "@hit", "at": "enter"},
+    "change": {"in": "@change", "at": "exit"}
+  }
+}}

@@ -1,0 +1,2 @@
+{"mod": {"type": "code", "api": 1, "id": "test-bad-answer", "version": "1.0.0", "entry": "sample.bad.BadAnswer",
+  "patches": {"typed": {"in": "@chat.request", "at": "enter", "cancel": true}}}}

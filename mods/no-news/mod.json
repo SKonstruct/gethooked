@@ -1,0 +1,12 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "no-news", "name": "No news", "version": "1.0.0",
+  "author": "SKonstruct, idea by Leego (Spiral Studio)", "description": "The news and event windows no longer open by themselves when you enter the game. Their buttons still open them.",
+  "entry": "nonews.NoNews",
+  "requires": ["@opens"],
+  "symbols": {
+    "hud": {"kind": "class", "package": "com.threerings.projectx.client", "strings": ["ui/hud_v2/parts/interface_crowns.dat", "ui/hud_v2/parts/interface_crowns_spent.dat"]},
+    "tab": {"kind": "method", "in": "@hud", "params": ["com.threerings.projectx.client.UplinkWindow$Tab"], "returns": "void"},
+    "opens": {"kind": "method", "in": "@hud", "params": ["boolean"], "returns": "void", "calls": ["@tab"]}
+  },
+  "patches": {"opens": {"in": "@opens", "at": "enter", "cancel": true}}
+}}

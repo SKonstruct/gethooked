@@ -1,0 +1,5 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "place-text", "name": "Where am I", "version": "1.0.0",
+  "entry": "sample.place.PlaceText",
+  "requires": ["place"]
+}}

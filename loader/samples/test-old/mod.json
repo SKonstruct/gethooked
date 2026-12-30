@@ -1,0 +1,4 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "test-old", "name": "Test: made for skloader", "version": "1.0.0",
+  "entry": "sample.old.Old"
+}}

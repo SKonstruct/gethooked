@@ -1,0 +1,9 @@
+{"mod": {
+  "type": "code", "api": 1, "id": "whisper-alert", "name": "Whisper notifications", "version": "1.0.0",
+  "author": "SKonstruct, idea from Desktop Whisper Notifications", "description": "Shows a notification on your computer when somebody whispers to you while the game is in the background.",
+  "entry": "whisperalert.WhisperAlert",
+  "requires": ["chat.receive", "desktop"],
+  "settings": [
+    {"key": "text", "name": "Show what they wrote", "hint": "Off shows only who it was.", "type": "switch", "default": true},
+    {"key": "always", "name": "Also while you are in the game", "type": "switch", "default": false}]
+}}
