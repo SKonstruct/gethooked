@@ -981,9 +981,5 @@ public final class SkGfxHook {
         }
     }
 
-    static float floatProp(String key, float fallback) {
-        return (float) SkGfxPacer.finiteOr(System.getProperty(key), fallback);
-    }
-
     private SkGfxHook() {}
 }

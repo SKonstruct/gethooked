@@ -25,8 +25,8 @@ public final class SkGfxLive {
                     .trim()
                     .toLowerCase(java.util.Locale.ROOT);
             return new Settings(
-                    clamp(SkGfxHook.floatProp("skgfx.scale", 1f), 0.25f, 4f),
-                    clamp(SkGfxHook.floatProp("skgfx.sharpen", 0f), 0f, 1f),
+                    clamp(property("skgfx.scale", 1f), 0.25f, 4f),
+                    clamp(property("skgfx.sharpen", 0f), 0f, 1f),
                     Boolean.getBoolean("skgfx.hudsplit"),
                     SkGfxFxSettings.requested(),
                     SkGfxFxSettings.QUALITIES.contains(quality) ? quality : "high",
@@ -59,6 +59,11 @@ public final class SkGfxLive {
                 case "counter" -> new Settings(scale, sharpen, hudSplit, fx, quality, on);
                 default -> throw new IllegalArgumentException(name);
             };
+        }
+
+        /** Not in SkGfxHook, which reads these settings while it loads: whichever came first would find the other half done. */
+        private static float property(String key, float fallback) {
+            return (float) SkGfxPacer.finiteOr(System.getProperty(key), fallback);
         }
 
         private static float number(String value) {

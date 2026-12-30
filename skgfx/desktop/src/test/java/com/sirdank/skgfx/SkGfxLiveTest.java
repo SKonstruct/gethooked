@@ -1,9 +1,16 @@
 package com.sirdank.skgfx;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.File;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
@@ -38,6 +45,20 @@ class SkGfxLiveTest {
         for (String[] bad :
                 new String[][] {{"scale", "wide"}, {"scale", "NaN"}, {"fx.quality", "best"}, {"fg", "true"}})
             assertThrows(IllegalArgumentException.class, () -> PLAIN.with(bad[0], bad[1]));
+    }
+
+    /** The loader may ask for the settings before the agent has loaded anything else. */
+    @Test
+    void anyOfTheClassesCanBeTheFirstToLoad() throws Exception {
+        for (String first : List.of("SkGfxLive", "SkGfxHook", "SkGfxFxSettings", "SkGfxPacer", "SkGfxPipeline")) {
+            URL[] path = Arrays.stream(System.getProperty("java.class.path").split(File.pathSeparator))
+                    .map(p -> assertDoesNotThrow(() -> Path.of(p).toUri().toURL()))
+                    .toArray(URL[]::new);
+            try (URLClassLoader fresh = new URLClassLoader(path, ClassLoader.getPlatformClassLoader())) {
+                for (String name : List.of(first, "SkGfxLive", "SkGfxHook"))
+                    assertDoesNotThrow(() -> Class.forName("com.sirdank.skgfx." + name, true, fresh), first + " first");
+            }
+        }
     }
 
     @Test
