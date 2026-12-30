@@ -4,7 +4,7 @@ Durable decisions and gotchas that the code, README and git history do not carry
 
 ## One repository (owner, 2026-12-30)
 - One repository since 2.0.0: skgfx, skloader and code-mods went into it, and it was started again with a single commit. No new `SKonstruct/skloader` is ever made, or GitHub's redirect from the old name ends.
-- `SKonstruct/skgfx` keeps skgfx's history up to 1.2.0 and is archived; the owner wants it deleted later. Released SKapsule-iOS versions are GPL and pin its commits (`321103f`, `713852d`, `fa5a813`), so before that those sources need another public place, and app versions that fetch the submodule from there no longer build.
+- `SKonstruct/skgfx` keeps skgfx's history up to 1.2.0 and is archived; the owner deletes it later. App versions that fetch the submodule from there no longer build then.
 - code-mods came in too (owner, 2026-12-30), as `mods/` and `template/`, and its own repository is deleted. The index pins the released gethooked of `VERSION`; CI takes the checksum from that release, nobody writes it down.
 - The owner's rules for mods: no extra network requests and nothing sent for the player; one listed game command per real click or key press, never from a timer; no mod shows more than the game does.
 - skgfx keeps its name as a module. One version for both, starting at 2.0.0. skgfx's `v1.*` tags stay out: pushed here, they would start the release job.

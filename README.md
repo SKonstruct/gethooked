@@ -19,7 +19,8 @@ update.
 
 ## Release
 
-`VERSION` counts for everything here, `skgfx/desktop/pom.xml` repeats it. A tag `v<VERSION>` tests on all three systems, then
+`VERSION` counts for everything here, `skgfx/desktop/pom.xml` repeats it. A tag `v<VERSION>` tests on Linux and Windows (macOS
+runs on the push to `main`), then
 publishes `skgfx-agent.jar`, `skgfx-settings.json`, `gethooked.jar`, the mod API and one `SHA256SUMS.txt` as a GitHub
 Release. A published release is never replaced: launchers and the mods' index pin its files by SHA-256.
 

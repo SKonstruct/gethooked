@@ -21,7 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # GitHub's Macs can take hours: a tag does not wait for them, the push to main before it runs them.
+        os: ${{ fromJSON(github.ref_type == 'tag' && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
     defaults:
       run:
         shell: bash
@@ -66,7 +67,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: ${{ fromJSON(github.ref_type == 'tag' && '["ubuntu-latest", "windows-latest"]' || '["ubuntu-latest", "macos-latest", "windows-latest"]') }}
     defaults:
       run:
         shell: bash
@@ -93,7 +94,7 @@ jobs:
           path: loader/out/release
           if-no-files-found: error
 
-  # A version tag publishes both as one GitHub Release once everything passed on all three systems. A published version
+  # A version tag publishes both as one GitHub Release once Linux and Windows passed. A published version
   # is never replaced: launchers and the mods' index pin its files by SHA-256, so a mistake gets a new tag. The tag must be
   # v<VERSION>. Nothing is committed or pushed.
   release:
@@ -250,6 +251,7 @@ jobs:
 
   mobile-ios:
     name: mobile (iOS SDK)
+    if: github.ref_type != 'tag'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
