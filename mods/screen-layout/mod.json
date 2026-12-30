@@ -1,6 +1,7 @@
 {"mod": {
-  "type": "code", "api": 1, "loader": "2.0.0", "id": "screen-layout", "name": "Screen layout", "version": "1.0.0",
+  "type": "code", "api": 1, "loader": "2.0.0", "id": "screen-layout", "name": "Screen layout", "version": "1.0.1",
   "author": "SKonstruct, idea from UI Unbound and Maps Unbound by Chat Jipiti", "description": "Moves the parts of the screen: minimap, crowns, party, item bar, menus, chat and the game's windows. Type /layout, drag the names, and type it again when done. Parts and the cards of your party can also be made fainter, larger or smaller, the big map can be larger and be clearer or fainter, the maps can have another colour, and three profiles keep three arrangements.",
+  "commands": [{"command": "/layout", "does": "Move, fade and resize the parts of the screen; type it again when done"}],
   "entry": "screenlayout.ScreenLayout",
   "uses": ["game"],
   "requires": ["scene", "tick", "place", "panel", "chat.command", "@hud.added", "@anchor.layout", "@interface.config", "@frame.interface", "@offset", "@hit", "@fold.open", "@map.scale", "@watch.seen", "@map.colours"],

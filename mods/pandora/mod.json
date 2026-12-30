@@ -1,6 +1,10 @@
 {"mod": {
-  "type": "code", "api": 1, "loader": "2.0.0", "id": "pandora", "name": "Pandora", "version": "1.0.0",
+  "type": "code", "api": 1, "loader": "2.0.0", "id": "pandora", "name": "Pandora", "version": "1.0.1",
   "author": "SKonstruct, idea from Pandora by Leego (Spiral Studio)", "description": "Try on any weapon, armour or costume of the game in its own preview window, whether you own it or not. Type /pandora for the list or /pandora and a part of a name. Nobody else sees it and you do not get the item.",
+  "commands": [
+    {"command": "/pandora", "does": "Items to try on, by kind"},
+    {"command": "/pandora <name>", "does": "Items with this in their name"}
+  ],
   "entry": "pandora.Pandora",
   "uses": ["game"],
   "requires": ["place", "panel", "chat.command", "@preview", "@ctx.previews", "@group.names"],

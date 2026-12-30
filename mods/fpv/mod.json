@@ -1,6 +1,7 @@
 {"mod": {
-  "type": "code", "api": 1, "loader": "2.0.0", "id": "fpv", "name": "FPV drone", "version": "1.0.0",
+  "type": "code", "api": 1, "loader": "2.0.0", "id": "fpv", "name": "FPV drone", "version": "1.0.1",
   "author": "SKonstruct, idea from FPV Drone by Punch & Vise / Stormy", "description": "Fly a small camera drone from where your knight stands. Type /fpv to take off; the Land button or Escape lands (Escape opens the game menu too). Your knight stands still meanwhile and nobody else sees the drone.",
+  "commands": [{"command": "/fpv", "does": "Takes off with the drone, and lands it again"}],
   "entry": "fpv.Fpv",
   "uses": ["game"],
   "requires": ["place", "tick", "panel", "keys", "hud", "chat.command", "@orbit.transform", "@orbit.update", "knight"],

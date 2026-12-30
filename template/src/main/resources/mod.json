@@ -1,6 +1,7 @@
 {"mod": {
   "type": "code", "api": 1, "loader": "2.0.0", "id": "my-mod", "name": "My mod", "version": "${version}",
   "author": "you", "description": "One sentence for the player: what it does and how to use it.",
+  "commands": [{"command": "/mymod", "does": "Says that it works"}],
   "entry": "mymod.MyMod",
   "requires": ["chat.command", "place", "hud"],
   "settings": [

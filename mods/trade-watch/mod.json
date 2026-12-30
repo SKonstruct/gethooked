@@ -1,6 +1,11 @@
 {"mod": {
-  "type": "code", "api": 1, "loader": "2.0.0", "id": "trade-watch", "name": "Trade watch", "version": "1.0.0",
+  "type": "code", "api": 1, "loader": "2.0.0", "id": "trade-watch", "name": "Trade watch", "version": "1.0.1",
   "author": "SKonstruct", "description": "Collects trade chat lines that mention what you look for. /trades shows them, /trades add and /trades remove change the list.",
+  "commands": [
+    {"command": "/trades", "does": "The trade lines it collected"},
+    {"command": "/trades add <item>", "does": "Looks for this item too"},
+    {"command": "/trades remove <item>", "does": "No longer looks for this item"}
+  ],
   "entry": "tradewatch.TradeWatch",
   "requires": ["chat.receive", "chat.command", "hud"],
   "settings": [

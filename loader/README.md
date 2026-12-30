@@ -40,6 +40,7 @@ A zip with the classes and a `mod.json`:
 | `after`, `conflicts` | ids of other mods |
 | `uses` | what the code reaches for beyond the API: `network`, `files`, `process`, `native`, `reflection`, `game`. A use that is not listed keeps the mod off |
 | `settings` | the player's choices, listed with `key`, `name`, `type` (`switch`, `number`, `text`, `choice`), `default` and optionally `hint`, `min`, `max`; a `choice` lists its `options` |
+| `commands` | the chat commands of the mod for the launcher to list, each with `command` (as it is typed: `/splits best`) and `does` |
 | `symbols`, `patches` | the way out when the API has no answer: the mod's own descriptions and hooks |
 
 A patch names a method (`in`) and a moment (`at`: `enter` or `exit`). With `cancel` it may skip the method, with `args` change

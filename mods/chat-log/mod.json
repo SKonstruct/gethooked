@@ -1,6 +1,7 @@
 {"mod": {
-  "type": "code", "api": 1, "id": "chat-log", "name": "Chat log", "version": "1.0.0",
+  "type": "code", "api": 1, "id": "chat-log", "name": "Chat log", "version": "1.0.1",
   "author": "SKonstruct", "description": "Saves chat to a text file for each day on your computer. /find and some words shows the last lines with all of them.",
+  "commands": [{"command": "/find <words>", "does": "The last chat lines with all of these words"}],
   "entry": "chatlog.ChatLog", "uses": ["files"],
   "requires": ["chat.receive", "chat.command", "tick"],
   "settings": [

@@ -53,6 +53,11 @@ def build(folder, jar):
         fail(f"{folder.name}: the version must look like 1.2.3")
     classes = OUT / "classes" / folder.name
     sources = sorted(str(p) for p in (folder / "src").rglob("*.java"))
+    # the launcher lists them, so the list has to be the truth
+    listed = {c["command"].split()[0] for c in info.get("commands", [])}
+    there = {"/" + name for p in sources for name in re.findall(r'\.command\("([^"]+)"', pathlib.Path(p).read_text())}
+    if listed != there or any(not c.get("does") for c in info.get("commands", [])):
+        fail(f"{folder.name}: \"commands\" in mod.json lists {sorted(listed)}, the code has {sorted(there)}; each needs a \"does\"")
     library(folder, classes)
     subprocess.run(["javac", "--release", "24", "-Xlint:all", "-Werror", "-encoding", "UTF-8", "-cp", os.pathsep.join([str(jar), str(classes)]), "-d", str(classes), *sources], check=True)
     files = {p.relative_to(classes).as_posix(): p.read_bytes() for p in classes.rglob("*") if p.is_file()}
@@ -92,7 +97,7 @@ def new(mod, name):
     package, entry = package + "mod" if package in ("new", "int", "do", "if", "for", "switch", "case", "class", "package", "mod") else package, entry + "Mod" if entry == "Mod" else entry
     said = lambda s: json.dumps(s, ensure_ascii=False)[1:-1]
     text = (ROOT.parent / "template/src/main/resources/mod.json").read_text()
-    text = text.replace("mymod.MyMod", f"{package}.{entry}").replace("my-mod", mod).replace("My mod", said(name)).replace("${version}", "1.0.0")
+    text = text.replace("mymod.MyMod", f"{package}.{entry}").replace("/mymod", f"/{package[:32]}").replace("my-mod", mod).replace("My mod", said(name)).replace("${version}", "1.0.0")
     code = (ROOT.parent / "template/src/main/java/mymod/MyMod.java").read_text().replace('"mymod"', f'"{package[:32]}"').replace("package mymod", f"package {package}").replace("MyMod", entry)
     source = folder / "src" / package / f"{entry}.java"
     source.parent.mkdir(parents=True)
