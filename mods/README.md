@@ -15,7 +15,6 @@ install them from.
 | [Loot tally](loot-tally) | Counts the crowns and items of a run; `/loot` lists them |
 | [Loot filter](loot-filter) | Hides the "You have obtained" lines you choose |
 | [Status timers](status-timers) | Seconds left on fire, shock and other conditions |
-| [Show ping](show-ping) | The delay of your connection |
 | [Clock and break reminder](clock) | The time, and a reminder to take a break |
 | [Chat log](chat-log) | Saves chat to a file a day; `/find` searches it |
 | [Trade watch](trade-watch) | Collects trade lines that mention what you look for |
@@ -27,7 +26,7 @@ install them from.
 | [Free camera](free-camera) | Hold Ctrl and Shift: drag turns and tilts the camera, the wheel zooms |
 | [FPV drone](fpv) | `/fpv`: fly a small camera drone while your knight stands still |
 | [Pandora](pandora) | `/pandora`: try on any item in the game's preview window |
-| [Holster](holster) | A sword on your back or a handgun on your hip; in levels other knights wear what you saw them put away. Seen only by you |
+| [Holster](holster) | The weapons you do not hold: swords on your back, handguns on your hips, bombs on your belt; in levels other knights wear what you saw in their hands. Seen only by you |
 | [Knight book](knight-book) | `/monstrology` and `/mastery`: your own journals of monsters and gear. A weapon with 25 defeats glows, for you only |
 | [Lockbox info](lockbox-info) | The text of a lockbox lists what can be inside and how likely it is |
 | [Idle timer](idle-timer) | The game logs you off after 30 idle minutes, not after 15 |
@@ -40,7 +39,7 @@ The code here is new. Several mods are after ideas of others, with thanks:
 | Mods | After |
 | --- | --- |
 | Free camera, Lockbox info, Idle timer, No loading fade, Not admin panel | mods by rrrrex |
-| No news, Show ping, Loot filter | mods by Leego (Spiral Studio) |
+| No news, Loot filter | mods by Leego (Spiral Studio) |
 | Pandora | Pandora by Leego (Spiral Studio) |
 | Holster, Knight book | Holster and Knight Book by The-Ball |
 | Screen layout | UI Unbound and Maps Unbound by Chat Jipiti |
