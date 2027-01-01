@@ -73,9 +73,24 @@ final class GameUi {
 
     /** The scene hands out a cover around this player's knight; the game draws and moves what is in it. */
     Object knight() throws Throwable {
-        Object own = scene == null ? null : call("own", scene), knight = own == null ? null : call("sprite.impl", own);
+        Object own = scene == null ? null : call("own", scene);
+        if (own == null && scene != null) own = readyRoom();
+        Object knight = own == null ? null : call("sprite.impl", own);
         return is("com.threerings.projectx.client.sprite.KnightSprite", knight) ? knight : null;
     }
+
+    /** There the knight is only a picture in the room, not the player's place in it. Null anywhere else. */
+    private Object readyRoom() throws Throwable {
+        if (noReadyRoom) return null;
+        try {
+            return is("readyroom", scene) ? call("readyroom.own", scene) : null;
+        } catch (Symbols.Unresolved e) {
+            noReadyRoom = true;
+            return null;
+        }
+    }
+
+    private boolean noReadyRoom;
 
     /** Null brings back the limits the game had. */
     void cameraLimits(float[] l) throws Throwable {
@@ -213,7 +228,7 @@ final class GameUi {
 
     /** A mod's window. Its parts are made anew after each change, on the main thread. */
     static final class Panel {
-        private record Part(int x, int y, int width, int height, String text, Runnable click, com.sirdank.gethooked.api.ModContext.Drag drag, java.util.function.Consumer<String> typed) {}
+        private record Part(int x, int y, int width, int height, String text, Runnable click, com.sirdank.gethooked.api.ModContext.Drag drag, java.util.function.Consumer<String> typed, String style) {}
 
         /** A part that can be dragged, as it is on the screen now. {@code held}: where the pointer was at the start. */
         private static final class Handle { Object button; int x, y; com.sirdank.gethooked.api.ModContext.Drag drag; int[] held; }
@@ -232,12 +247,17 @@ final class GameUi {
 
         Panel(String title, int width, int height) { this.title = title; this.width = width; this.height = height; }
 
-        synchronized void add(int x, int y, int w, int h, String text, Runnable click, com.sirdank.gethooked.api.ModContext.Drag drag, java.util.function.Consumer<String> typed) { parts.add(new Part(x, y, w, h, String.valueOf(text), click, drag, typed)); changed = true; }
+        synchronized void add(int x, int y, int w, int h, String text, Runnable click, com.sirdank.gethooked.api.ModContext.Drag drag, java.util.function.Consumer<String> typed) { add(x, y, w, h, text, click, drag, typed, null); }
+
+        /** {@code style}: one of the game's own, or null for the usual one. A name that the game does not have gives the usual one too. */
+        synchronized void add(int x, int y, int w, int h, String text, Runnable click, com.sirdank.gethooked.api.ModContext.Drag drag, java.util.function.Consumer<String> typed, String style) { parts.add(new Part(x, y, w, h, String.valueOf(text), click, drag, typed, style)); changed = true; }
+
         synchronized void clear() { parts.clear(); changed = true; }
         private synchronized java.util.List<Part> take() { if (!changed) return null; changed = false; return java.util.List.copyOf(parts); }
     }
 
-    private static final int EDGE = 12, TITLE = 26;
+    /** The space that the frame's style keeps free on all sides, ours inside of it, and how far the content is below the title's plate. */
+    private static final int INSET = 8, EDGE = 8, TOP = 38;
 
     void update(Panel p) throws Throwable {
         Object root = app == null ? null : call("app.getRoot", app);
@@ -245,8 +265,8 @@ final class GameUi {
         boolean added = p.window != null && (boolean) call("window.isAdded", p.window), show = p.on && !p.gone;
         if (!show) { if (added) call("root.removeWindow", root, p.window); return; }
         boolean frame = !p.title.isEmpty();
-        int left = frame ? EDGE : 0, top = frame ? EDGE + TITLE : 0, wide = (int) call("root.width", root), high = (int) call("root.height", root);
-        int w = p.width > 0 ? p.width + 2 * left : wide, h = p.height > 0 ? p.height + top + left : high;
+        int inset = frame ? INSET : 0, left = frame ? EDGE : 0, top = frame ? TOP : 0, wide = (int) call("root.width", root), high = (int) call("root.height", root);
+        int w = p.width > 0 ? p.width + 2 * (left + inset) : wide, h = p.height > 0 ? p.height + top + left + 2 * inset : high;
         drag(p, root);
         for (Panel.Field f : java.util.List.copyOf(p.fields)) {
             String text = String.valueOf(call("field.text", f.part));
@@ -254,7 +274,7 @@ final class GameUi {
         }
         if (p.window == null) {
             p.window = call("window.new", app, call("absolute.new", true));
-            call("component.setStyle", p.window, frame ? "Window/Standard" : "Default/Container");
+            call("component.setStyle", p.window, frame ? "Window/Alert(Header)" : "Default/Container");
             call("window.setLayer", p.window, 20);
         }
         java.util.List<Panel.Part> parts = p.take();
@@ -264,8 +284,9 @@ final class GameUi {
             p.fields.clear();
             if (!frame) call("component.setHoverable", p.window, false);
             else {
-                put(p.window, left, EDGE, p.width - 30, TITLE, label(p.title, "Default/WindowTitle"));
-                put(p.window, left + p.width - 24, EDGE, 24, 22, button("x", () -> p.on = false));
+                put(p.window, left, -4, p.width - 36, 30, label(p.title.toUpperCase(java.util.Locale.ROOT), "Default/WindowTitle_Bold"));
+                // the style hides the letter behind its own cross
+                put(p.window, left + p.width - 26, -4, 28, 28, button("x", () -> p.on = false, "Default/Button Dismiss(Yellow)/Dismiss"));
             }
             for (Panel.Part a : parts) {
                 if (a.typed != null) {
@@ -275,11 +296,11 @@ final class GameUi {
                     p.fields.add(f);
                     continue;
                 }
-                Object part = a.click == null ? label(a.text, frame ? "Default/Label" : "Default/ChatOverlayText") : button(a.text, a.click);
+                Object part = a.click == null ? label(a.text, a.style != null ? a.style : frame ? "Default/Label" : "Default/ChatOverlayText") : button(a.text, a.click, a.style);
                 put(p.window, left + a.x, top + a.y, a.width, a.height, part);
                 if (a.drag == null) continue;
                 Panel.Handle d = new Panel.Handle();
-                d.button = part; d.drag = a.drag; d.x = left + a.x; d.y = h - top - a.y - a.height;
+                d.button = part; d.drag = a.drag; d.x = inset + left + a.x; d.y = h - inset - top - a.y - a.height;
                 p.handles.add(d);
             }
         }
@@ -315,8 +336,9 @@ final class GameUi {
         return l;
     }
 
-    private Object button(String text, Runnable click) throws Throwable {
+    private Object button(String text, Runnable click, String style) throws Throwable {
         Object b = call("button.new", app, text);
+        if (style != null) call("component.setStyle", b, style);
         Class<?> listener = MethodType.fromMethodDescriptorString(symbols.get("component.onAction").desc(), game).parameterType(0);
         call("component.onAction", b, java.lang.reflect.Proxy.newProxyInstance(game, new Class<?>[]{listener}, (self, m, args) -> {
             if (m.getDeclaringClass() == Object.class) return m.getName().equals("equals") ? self == args[0] : m.getName().equals("hashCode") ? (Object) System.identityHashCode(self) : "button";

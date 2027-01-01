@@ -65,3 +65,10 @@ Durable decisions and gotchas that the code, README and git history do not carry
 ## Releases
 - The pom version and a `v*` tag publish a release through CI; SKradle picks up the newest release by itself, so check the run went green.
 - Licence: MPL-2.0, because the GPL-3.0 iOS app compiles `skgfx/mobile/` in. It must stay GPL-compatible: no non-commercial licence and never MPL Exhibit B.
+
+## Windows and models in the game
+
+- A mod's window uses the game's own style names: frame `Window/Alert(Header)` (8 px free inside, plate about 37 px), title `Default/WindowTitle_Bold`, close `Default/Button Dismiss(Yellow)/Dismiss`, dark field `Window/Sub Window`, tabs `Default/Tabs/Up/Tab`, `Default/CheckBox`, dark button `Default/Button (Blue)/Button, Blue` (text on its left). A `:Selected` name works as a style of its own. A name the game does not have falls back to the part's usual look, without an error.
+- `Model.attach(bone, model)` first takes everything off that bone; the one with `false` at the end adds. `bone_shield_away` holds the shield in towns.
+- In the Ready Room the knight is a plain sprite of the room, not the player's own one: `GameUi.knight()` has a second way for it (`readyroom.own`).
+- A weapon in the hand and in its slot have the same `getKey()`, so two alike can be told apart.

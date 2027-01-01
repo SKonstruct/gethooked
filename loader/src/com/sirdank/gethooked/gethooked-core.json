@@ -133,6 +133,8 @@
     "target.tick": {"kind": "method", "in": "@target", "name": "tick", "params": ["float"], "returns": "void"},
     "own": {"kind": "method", "in": "@view", "params": [], "calledBy": "@target.tick"},
     "sprite": {"kind": "class", "returnOf": "@own"},
+    "readyroom": {"kind": "class", "super": "@scene", "package": "com.threerings.projectx.client", "members": [{"kind": "field", "type": "@sprite"}, {"kind": "field", "type": "com.threerings.projectx.data.actor.Knight"}]},
+    "readyroom.own": {"kind": "field", "in": "@readyroom", "type": "@sprite"},
     "impl.1": {"kind": "class", "superOf": "com.threerings.projectx.client.sprite.KnightSprite"},
     "impl.2": {"kind": "class", "superOf": "@impl.1"},
     "impl.3": {"kind": "class", "superOf": "@impl.2"},
