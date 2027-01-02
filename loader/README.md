@@ -42,6 +42,7 @@ A zip with the classes and a `mod.json`:
 | `settings` | the player's choices, listed with `key`, `name`, `type` (`switch`, `number`, `text`, `choice`), `default` and optionally `hint`, `min`, `max`; a `choice` lists its `options` |
 | `commands` | the chat commands of the mod for the launcher to list, each with `command` (as it is typed: `/splits best`) and `does` |
 | `symbols`, `patches` | the way out when the API has no answer: the mod's own descriptions and hooks |
+| `parts` | what a mod of several parts is made of, in place of `entry`, `symbols` and `patches` |
 
 A patch names a method (`in`) and a moment (`at`: `enter` or `exit`). With `cancel` it may skip the method, with `args` change
 what the method was given, with `result` change what it returns. At `exit` the handler gets only the return value, not what
@@ -49,6 +50,22 @@ the method was given. A value of the wrong type never reaches the game.
 `call` uses a method, constructor or field the mod described, and needs `"uses": ["game"]`. What many mods need is described
 already: the names under `shared` in [gethooked-core.json](src/com/sirdank/gethooked/gethooked-core.json), such as `ctx.player`,
 `item.name` or `model.attach`, work without a word in `mod.json`. A mod's own symbol of the same name wins.
+
+A part runs like a mod of its own: one that cannot start on this game, or that throws three times, leaves the others alone.
+
+```json
+"settings": [
+  {"key": "clock", "name": "Clock", "type": "switch", "default": true},
+  {"key": "clock.minutes", "name": "Minutes until a break", "type": "number", "default": 60}
+],
+"parts": [
+  {"key": "clock", "entry": "sample.clock.Clock", "requires": ["hud"], "symbols": {}, "patches": {}, "was": "old-clock"}
+]
+```
+
+`key` names the part's switch among the settings. The settings that start with it and a dot are the part's, which reads them
+without that beginning (`minutes`); its `folder()` is its own too. `was` is the id of a mod that the part used to be: its
+settings and files are taken over. `uses` stays with the whole mod.
 
 Features today: `place`, `place.title`, `level.kind`, `tick`, `keys`, `hud`, `panel` (windows with texts, buttons and drag
 handles), `panel.field` (text fields), `chat.receive`, `chat.filter`, `chat.command`, `emote`, `travel`, `player`, `status`,

@@ -48,6 +48,12 @@ public final class Proof {
 
         // 2. mods
         java.nio.file.Files.writeString(java.nio.file.Path.of("mods/off.txt"), "test-live\n");
+        java.nio.file.Path data = java.nio.file.Path.of("mods/data"), before0 = java.nio.file.Path.of("mods/settings/test-before.properties"), parts = java.nio.file.Path.of("mods/settings/test-parts.properties");
+        // on a second start in the same folder it is taken over already
+        if (!java.nio.file.Files.exists(parts)) {
+            java.nio.file.Files.createDirectories(data.resolve("test-before")); java.nio.file.Files.createDirectories(before0.getParent());
+            java.nio.file.Files.writeString(data.resolve("test-before/kept.txt"), "x"); java.nio.file.Files.writeString(before0, "word=saved\n");
+        }
         mods.start(game);
         mods.patcher().state().forEach((k, v) -> System.out.println("      hook " + k + ": " + v));
         mods.features().forEach((k, v) -> System.out.println("      feature " + k + ": " + v));
@@ -168,6 +174,28 @@ public final class Proof {
         check("/mods belongs to gethooked (panel " + mods.features().get("panel") + ")", "success".equals(r) && texts(shown).isEmpty() == mods.has("panel"));
         mods.byPlayer("test-live", false);
         check("and off again", !mods.enabled("test-live") && java.nio.file.Files.readString(java.nio.file.Path.of("mods/switched.txt")).strip().equals("test-live=off"));
+
+        // 5c. a mod of several parts
+        java.util.function.Function<String, String> type = line -> { shown.clear(); Object said; try { said = typed.invoke(director, null, line, true); } catch (InvocationTargetException e) { return e.getCause().getMessage(); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); } try { return shown.isEmpty() ? String.valueOf(said) : String.join("|", texts(shown)); } catch (Exception e) { throw new IllegalStateException(e); } };
+        java.util.function.BiConsumer<String, String> choose = (key, value) -> { var q = new Properties(); try { try (var in = java.nio.file.Files.newBufferedReader(parts)) { q.load(in); } q.setProperty(key, value); try (var w = java.nio.file.Files.newBufferedWriter(parts)) { q.store(w, null); } quiet(find(root, sy.get("root.tick")), ro, 1.5f); } catch (Exception e) { throw new IllegalStateException(e); } };
+        java.util.concurrent.Callable<Map<?, ?>> say2 = () -> (Map<?, ?>) ((Map<?, ?>) Json.object(Json.parse(java.nio.file.Files.readString(java.nio.file.Path.of("mods/status.json")))).get("mods")).get("test-parts");
+        check("a part that cannot run leaves the others alone: " + mods.refusedMods().get("test-parts.broken"), mods.enabled("test-parts") && mods.refusedMods().containsKey("test-parts.broken") && !mods.refusedMods().containsKey("test-parts"));
+        check("and status.json says so: " + say2.call(), say2.call().get("on").equals(true) && String.valueOf(say2.call().get("why")).startsWith("Broken: ") && !java.nio.file.Files.readString(java.nio.file.Path.of("mods/status.json")).contains("\"test-parts.broken\""));
+        String one = type.apply("/partone");
+        check("a part has the settings and files of the mod it was, and sees only its own: " + one, one.equals("test-parts.first saved kept 1 [own, word]") && !java.nio.file.Files.exists(before0) && !java.nio.file.Files.exists(data.resolve("test-before")));
+        for (int i = 0; i < 3; i++) type.apply("/partbad");
+        check("a part that fails three times is off, the others go on", mods.refusedMods().containsKey("test-parts.throws") && mods.enabled("test-parts") && type.apply("/partone").equals(one) && String.valueOf(say2.call().get("why")).contains("Throws: "));
+        check("a part that the player has off is not there", type.apply("/partlate").contains("m.unknown_command"));
+        choose.accept("later", "true");
+        check("its switch starts it, and the others do not start anew: " + type.apply("/partone"), type.apply("/partlate").equals("here") && type.apply("/partone").equals(one));
+        choose.accept("first.word", "new");
+        check("a setting reaches only its part: " + type.apply("/partone"), type.apply("/partone").equals("test-parts.first new kept 2 [own, word]") && type.apply("/partlate").equals("here"));
+        choose.accept("later", "false");
+        check("its switch stops it", type.apply("/partlate").contains("m.unknown_command") && type.apply("/partone").contains(" 2 "));
+        mods.disable("test-parts", null);
+        check("with the mod, all its parts are off", !mods.enabled("test-parts") && type.apply("/partone").contains("m.unknown_command"));
+        mods.enable("test-parts", game);
+        check("and come back with it: " + type.apply("/partone"), mods.enabled("test-parts") && type.apply("/partone").contains(" new kept 3 "));
 
         // 6. camera, changed arguments and results, described calls. The patch adds 1 to the farthest distance
         boolean named = Arrays.stream(Class.forName("com.threerings.projectx.item.config.ItemConfig$Original", false, game).getMethods()).anyMatch(m -> m.getName().equals("getFlavorKey"));

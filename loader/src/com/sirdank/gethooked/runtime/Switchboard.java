@@ -66,7 +66,7 @@ final class Switchboard {
         open = null;
         List<ModFile> mods = loader.files();
         Map<String, String> refused = loader.refusedMods();
-        List<String> broken = refused.keySet().stream().filter(k -> mods.stream().noneMatch(m -> m.id.equals(k))).toList();
+        List<String> broken = refused.keySet().stream().filter(k -> !loader.isPart(k) && mods.stream().noneMatch(m -> m.id.equals(k))).toList();
         int all = mods.size() + broken.size(), pages = Math.max(1, (all + ROWS - 1) / ROWS);
         page = Math.floorMod(to, pages);
         clear(false);
@@ -107,13 +107,13 @@ final class Switchboard {
 
     private int row(int row, String name, String hint) {
         int y = row * TALL;
-        label(y, name, hint);
+        label(0, y, name, hint);
         return y;
     }
 
-    private void label(int y, String name, String hint) {
-        text(0, y + 3, CONTROL - 10, 20, name, NAME);
-        if (!hint.isEmpty()) text(5, y + 23, CONTROL - 15, 32, hint, SOFT);
+    private void label(int x, int y, String name, String hint) {
+        text(x, y + 3, CONTROL - 10 - x, 20, name, NAME);
+        if (!hint.isEmpty()) text(x + 5, y + 23, CONTROL - 15 - x, 32, hint, SOFT);
     }
 
     private void flip(Map<String, String> now, int row, String name, String hint, String key) {
@@ -138,13 +138,17 @@ final class Switchboard {
         text(5, 0, IN - 5, 20, m.name + " " + m.version + (m.author.isEmpty() ? "" : ", by " + m.author), HEADING);
         text(5, 22, IN - 5, 52, m.description, SOFT);
         int y = HEAD;
-        for (ModFile.Setting f : m.settings.subList(from, Math.min(m.settings.size(), from + FEW))) {
-            label(y, f.name(), f.hint());
+        // the settings of a part that is off are not in the way
+        List<ModFile.Setting> shown = m.settings.stream().filter(f -> m.parts.stream().allMatch(p -> !f.key().startsWith(p.key + ".") || s.on(p.key))).toList();
+        if (from >= shown.size() && from > 0) { about(m, 0); return; }
+        for (ModFile.Setting f : shown.subList(from, Math.min(shown.size(), from + FEW))) {
+            String why = loader.refusedMods().get(m.id + "." + f.key());
+            label(m.parts.isEmpty() || m.parts.stream().anyMatch(p -> p.key.equals(f.key())) ? 0 : 15, y, f.name(), why == null ? f.hint() : "Does not run: " + why);
             control(m, f, s.get(f.key()), from, y);
             y += TALL;
         }
         foot(0, 100, "Back", () -> list(page));
-        if (m.settings.size() > FEW) foot(110, 100, "More", () -> about(m, from + FEW < m.settings.size() ? from + FEW : 0));
+        if (shown.size() > FEW) foot(110, 100, "More", () -> about(m, from + FEW < shown.size() ? from + FEW : 0));
         if (!m.settings.isEmpty()) foot(WIDTH - 100, 100, "Defaults", () -> { typed.clear(); s.reset(m.settings.stream().map(ModFile.Setting::key).collect(Collectors.toSet())); loader.changed(m.id); about(m, from); });
     }
 

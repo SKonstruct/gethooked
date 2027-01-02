@@ -1,0 +1,17 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.2.0", "id": "test-parts", "name": "Test: several parts", "version": "1.0.0",
+  "uses": ["files"],
+  "settings": [
+    {"key": "first", "name": "First", "type": "switch", "default": true},
+    {"key": "first.word", "name": "Word", "type": "text", "default": "plain"},
+    {"key": "broken", "name": "Broken", "type": "switch", "default": true},
+    {"key": "throws", "name": "Throws", "type": "switch", "default": true},
+    {"key": "later", "name": "Later", "type": "switch", "default": false}
+  ],
+  "parts": [
+    {"key": "first", "was": "test-before", "entry": "sample.parts.First", "requires": ["chat.command"]},
+    {"key": "broken", "entry": "sample.parts.First", "requires": ["@nothing"], "symbols": {"nothing": {"kind": "class", "name": "not.in.the.Game"}}},
+    {"key": "throws", "entry": "sample.parts.Throws", "requires": ["chat.command"]},
+    {"key": "later", "entry": "sample.parts.Later", "requires": ["chat.command"]}
+  ]
+}}

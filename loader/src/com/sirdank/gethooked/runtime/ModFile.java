@@ -24,6 +24,10 @@ final class ModFile {
     final Set<String> uses;
     final List<Setting> settings = new ArrayList<>();
     final Map<String, String> defaults = new HashMap<>();
+    /** What a mod of several is made of: each has its own entry, symbols, patches and switch. Empty for a plain mod. */
+    final List<ModFile> parts = new ArrayList<>();
+    /** Of a part: its key, and the id of the mod it was before. */
+    final String key, was;
 
     /** One choice of the player's. {@code type}: switch, number, text or choice. */
     record Setting(String key, String name, String hint, String type, String def, List<String> options, int min, int max) {
@@ -49,8 +53,9 @@ final class ModFile {
         version = String.valueOf(m.getOrDefault("version", "0"));
         author = String.valueOf(m.getOrDefault("author", ""));
         description = String.valueOf(m.getOrDefault("description", ""));
-        entry = String.valueOf(m.get("entry"));
-        if (!files.containsKey(entry.replace('.', '/') + ".class")) throw new IllegalArgumentException("entry class " + entry + " is not in the file");
+        key = was = "";
+        boolean several = m.containsKey("parts");
+        entry = several ? "" : entry(m);
         if (!(m.get("api") instanceof Double api) || api.intValue() != API) throw new IllegalArgumentException("needs mod API " + m.get("api") + ", this gethooked has " + API);
         if (m.get("loader") instanceof String least && older(GetHooked.version(), least)) throw new IllegalArgumentException("needs gethooked " + least + " or newer, this is " + GetHooked.version());
         requires = Json.strings(m.get("requires"));
@@ -65,11 +70,51 @@ final class ModFile {
             defaults.put(s.key, s.def);
         }
         uses = Capabilities.of(files.entrySet().stream().filter(e -> e.getKey().endsWith(".class")).map(Map.Entry::getValue).toList());
+        for (Object o : Json.list(m.get("parts"))) {
+            ModFile part = new ModFile(this, Json.object(o));
+            if (parts.stream().anyMatch(x -> x.id.equals(part.id))) throw new IllegalArgumentException("two parts have the key " + part.key);
+            parts.add(part);
+        }
+        if (several && (parts.isEmpty() || !symbols.isEmpty() || !patches.isEmpty())) throw new IllegalArgumentException("with \"parts\", the entry, symbols and patches belong to a part");
         for (String u : uses) {
             if (Capabilities.REFUSED.contains(u)) throw new IllegalArgumentException("uses \"" + u + "\", which mods may not do");
             if (!declared.contains(u)) throw new IllegalArgumentException("uses \"" + u + "\" without saying so in mod.json (\"uses\")");
         }
     }
+
+    /** A part shares the files and rights of its mod. Its settings start with its key and a dot, its switch is the setting with just the key. */
+    private ModFile(ModFile all, Map<String, Object> m) {
+        key = String.valueOf(m.get("key"));
+        Setting on = all.settings.stream().filter(s -> s.key.equals(key)).findFirst().orElse(null);
+        if (!key.matches("[a-z][a-z0-9_-]{0,31}") || on == null || !on.type.equals("switch")) throw new IllegalArgumentException("the part \"" + key + "\" needs a setting of the type switch with its key");
+        path = all.path;
+        files.putAll(all.files);
+        // no id of a mod has a dot
+        id = all.id + "." + key;
+        name = on.name;
+        version = all.version;
+        author = all.author;
+        description = on.hint;
+        was = String.valueOf(m.getOrDefault("was", ""));
+        entry = entry(m);
+        requires = new ArrayList<>(Json.strings(all.requires));
+        requires.addAll(Json.strings(m.get("requires")));
+        after = conflicts = List.of();
+        declared = all.declared;
+        uses = all.uses;
+        symbols = Json.object(m.get("symbols"));
+        patches = Json.object(m.get("patches"));
+        for (Setting s : all.settings) if (s.key.startsWith(key + ".")) { settings.add(s); defaults.put(s.key.substring(key.length() + 1), s.def); }
+    }
+
+    private String entry(Map<String, Object> m) {
+        String e = String.valueOf(m.get("entry"));
+        if (!files.containsKey(e.replace('.', '/') + ".class")) throw new IllegalArgumentException("entry class " + e + " is not in the file");
+        return e;
+    }
+
+    /** What has code of its own to start: the mod, or its parts. */
+    List<ModFile> units() { return parts.isEmpty() ? List.of(this) : parts; }
 
     /** Whether version {@code a} (1.2.3) comes before {@code b}. */
     static boolean older(String a, String b) {

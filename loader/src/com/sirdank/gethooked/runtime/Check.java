@@ -61,11 +61,15 @@ public final class Check {
             if (f == null) { System.out.println("REFUSED  " + name + ": no mod.json with \"type\": \"code\""); return false; }
             if (!game) { System.out.println("OK       " + f.id + " " + f.version + ": the file is fine; add --game <folder> to try it on your game"); return true; }
             GetHooked l = GetHooked.boot(jars, dir);
-            List<String> why = l.problems(f);
+            List<String> why = new ArrayList<>();
+            for (ModFile p : f.units()) l.problems(p).forEach(w -> why.add(p == f ? w : p.name + ": " + w));
             System.out.println((why.isEmpty() ? "OK       " : "REFUSED  ") + f.id + " " + f.version + (f.uses.isEmpty() ? "" : ", uses " + String.join(", ", f.uses)));
             why.forEach(w -> System.out.println("         " + w));
-            for (String s : f.symbols.keySet()) try { System.out.println("  @" + s + " = " + l.symbols().get(f.id + ":" + s)); } catch (Symbols.Unresolved e) { System.out.println("  @" + s + " not found: " + e.getMessage()); }
-            for (Map.Entry<String, String> p : l.patcher().state().entrySet()) if (p.getKey().startsWith(f.id + ":")) System.out.println("  patch " + p.getKey().substring(f.id.length() + 1) + ": " + p.getValue());
+            for (ModFile u : f.units()) {
+                if (u != f) System.out.println(" " + u.name);
+                for (String s : u.symbols.keySet()) try { System.out.println("  @" + s + " = " + l.symbols().get(u.id + ":" + s)); } catch (Symbols.Unresolved e) { System.out.println("  @" + s + " not found: " + e.getMessage()); }
+                for (Map.Entry<String, String> p : l.patcher().state().entrySet()) if (p.getKey().startsWith(u.id + ":")) System.out.println("  patch " + p.getKey().substring(u.id.length() + 1) + ": " + p.getValue());
+            }
             return why.isEmpty();
         } catch (IOException | RuntimeException e) {
             System.out.println("REFUSED  " + name + ": " + e.getMessage());

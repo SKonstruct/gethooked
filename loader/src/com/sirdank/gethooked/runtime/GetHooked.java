@@ -135,7 +135,7 @@ public final class GetHooked {
             pack = Json.object(Json.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8)));
         }
         shared = java.util.Set.copyOf(Json.strings(pack.get("shared")));
-        List<ModFile> files = scan();
+        List<ModFile> found = scan(), files = found.stream().flatMap(f -> f.units().stream()).toList();
         StringBuilder key = new StringBuilder(pack.toString());
         for (ModFile f : files) key.append(f.id).append(f.symbols);
         Path cache = dir.resolve("cache").resolve(hash(jars, key.toString()) + ".txt");
@@ -172,15 +172,14 @@ public final class GetHooked {
         if (off("ready") && off("tick")) {
             String why = "mods cannot start on this game build: " + patcher.state().get("ready") + "; " + patcher.state().get("tick");
             log(why);
-            for (ModFile f : files) refused.put(f.id, why);
+            for (ModFile f : found) refused.put(f.id, why);
         }
+        // known once the game runs; "check" must not take it for missing
+        featureState.put("desktop", "ok");
         featureState.forEach((f, s) -> { if (!s.equals("ok")) log("feature " + f + " is off: " + s); });
 
-        for (ModFile f : files) {
-            f.patches.forEach((n, p) -> hook(f.id + ":" + n, Json.object(p), f.id + ":", saved));
-            Loaded l = new Loaded(f);
-            mods.put(f.id, l);
-        }
+        for (ModFile f : files) f.patches.forEach((n, p) -> hook(f.id + ":" + n, Json.object(p), f.id + ":", saved));
+        for (ModFile f : found) mods.put(f.id, new Loaded(f, null));
     }
 
     private boolean off(String hook) { return !patcher.state().getOrDefault(hook, "ok").equals("ok"); }
@@ -282,15 +281,19 @@ public final class GetHooked {
     /** By name, for the player. */
     List<ModFile> files() { return mods.values().stream().map(l -> l.file).sorted(Comparator.comparing(f -> f.name, String.CASE_INSENSITIVE_ORDER)).toList(); }
 
-    ModSettings settings(String mod) { return mods.get(mod).settings(); }
+    ModSettings settings(String mod) { return mods.get(mod).saved(); }
 
     /** The player changed settings of this mod: it is told, or starts anew when it does not listen. */
     synchronized void changed(String mod) {
         Loaded l = mods.get(mod);
         if (l == null || l.mod == null) return;
-        if (!l.onSettings.isEmpty()) { l.onSettings.forEach(r -> l.guard(r::run)); return; }
-        l.stop(null);
-        l.start(game);
+        if (l.parts.isEmpty()) { l.changed(); return; }
+        for (Loaded p : l.parts) {
+            boolean on = l.saved().on(p.file.key);
+            if (on != p.wanted) { refused.remove(p.file.id); if (on) p.start(game); else { p.wanted = false; p.stop(null); } }
+            else if (p.mod != null && !p.chosen().equals(p.heard)) p.changed();
+        }
+        writeStatus();
     }
 
     private List<ModFile> scan() throws IOException {
@@ -328,7 +331,7 @@ public final class GetHooked {
         return order;
     }
 
-    /** What keeps this mod from starting on this game, or nothing. */
+    /** What keeps this mod, or this part of one, from starting on this game, or nothing. */
     List<String> problems(ModFile f) {
         List<String> why = new ArrayList<>();
         for (String r : f.requires) if (r.startsWith("@")) {
@@ -351,8 +354,9 @@ public final class GetHooked {
     private synchronized void writeStatus() {
         StringBuilder s = new StringBuilder("{\"mods\":{");
         Map<String, String> all = new TreeMap<>();
-        refused.forEach((k, why) -> all.put(k.replaceFirst("\\.(zip|jar)$", ""), why));
-        mods.keySet().forEach(k -> all.putIfAbsent(k, ""));
+        refused.forEach((k, why) -> { if (!isPart(k)) all.put(k.replaceFirst("\\.(zip|jar)$", ""), why); });
+        // a mod whose parts do not all run is on and says which
+        mods.forEach((k, l) -> all.putIfAbsent(k, String.join("; ", l.parts.stream().filter(p -> refused.containsKey(p.file.id)).map(p -> p.file.name + ": " + refused.get(p.file.id)).toList())));
         all.forEach((id, why) -> {
             Loaded l = mods.get(id);
             if (s.charAt(s.length() - 1) != '{') s.append(',');
@@ -367,6 +371,8 @@ public final class GetHooked {
             log("status: " + e);
         }
     }
+
+    boolean isPart(String id) { return mods.values().stream().anyMatch(l -> l.parts.stream().anyMatch(p -> p.file.id.equals(id))); }
 
     private static String quoted(String v) {
         StringBuilder s = new StringBuilder("\"");
@@ -442,7 +448,7 @@ public final class GetHooked {
         board.tick(dt);
         if ((look += dt) >= 1) {
             look = 0;
-            for (Loaded l : List.copyOf(mods.values())) if (l.mod != null && l.settings().changedOutside()) changed(l.file.id);
+            for (Loaded l : List.copyOf(mods.values())) if (l.mod != null && l.saved().changedOutside()) changed(l.file.id);
         }
         List<StringBuilder> all = new ArrayList<>();
         for (GameUi.Text l : lines) {
@@ -557,14 +563,71 @@ public final class GetHooked {
         /** Symbols that passed the check for calls. */
         final java.util.Set<String> callable = java.util.concurrent.ConcurrentHashMap.newKeySet();
         final List<Runnable> onSettings = new CopyOnWriteArrayList<>();
-        private ModSettings settings;
+        /** The mod this is a part of, or null. */
+        private final Loaded whole;
+        final List<Loaded> parts;
+        private ModSettings saved;
+        private Settings settings;
         Mod mod;
         int strikes;
+        /** Of a part: the player has it on, and its settings when it last heard of them. */
+        boolean wanted;
+        Map<String, String> heard = Map.of();
 
-        Loaded(ModFile f) { file = f; }
+        Loaded(ModFile f, Loaded whole) {
+            file = f;
+            this.whole = whole;
+            parts = f.parts.stream().map(p -> new Loaded(p, this)).toList();
+        }
+
+        /** What the player can choose, as it is now. */
+        Map<String, String> chosen() {
+            Map<String, String> all = new HashMap<>();
+            file.defaults.keySet().forEach(k -> all.put(k, settings().get(k)));
+            return all;
+        }
+
+        void changed() {
+            heard = chosen();
+            if (!onSettings.isEmpty()) { onSettings.forEach(r -> guard(r::run)); return; }
+            stop(null);
+            start(game);
+        }
+
+        /** Each part on its own: one that cannot run here leaves the others alone. */
+        private void startParts() {
+            mod = g -> {};
+            refused.remove(file.id);
+            for (Loaded p : parts) {
+                refused.remove(p.file.id);
+                p.takeOver();
+                if (saved().on(p.file.key)) p.start(game); else p.wanted = false;
+            }
+            List<Loaded> on = parts.stream().filter(p -> p.wanted).toList();
+            if (on.isEmpty() || on.stream().anyMatch(p -> p.mod != null)) return;
+            mod = null;
+            refuse(file.id, refused.get(on.getFirst().file.id));
+        }
+
+        /** What the mod that this part was before had saved. */
+        private void takeOver() {
+            if (file.was.isEmpty() || mods.containsKey(file.was)) return;
+            Path old = dir.resolve("settings").resolve(file.was + ".properties"), data = dir.resolve("data").resolve(file.was), mine = data.resolveSibling(whole.file.id).resolve(file.key);
+            try {
+                if (Files.isRegularFile(old)) {
+                    ModSettings before = new ModSettings(old, Map.of());
+                    for (String k : before.keys()) if (!saved().keys().contains(file.key + "." + k)) saved().set(file.key + "." + k, before.get(k));
+                    Files.delete(old);
+                }
+                if (Files.isDirectory(data) && !Files.exists(mine)) { Files.createDirectories(mine.getParent()); Files.move(data, mine); }
+            } catch (IOException e) { log("not taken over from " + file.was + ": " + e); }
+        }
 
         void start(ClassLoader game) {
+            if (!parts.isEmpty()) { startParts(); return; }
             strikes = 0;
+            wanted = true;
+            heard = chosen();
             List<String> missing = problems(file);
             if (!missing.isEmpty()) { refuse(file.id, missing.getFirst()); return; }
             try {
@@ -582,6 +645,7 @@ public final class GetHooked {
         }
 
         void stop(String why) {
+            for (Loaded p : parts) if (p.mod != null) p.stop(null);
             Mod m = mod;
             mod = null;
             undo.forEach(Runnable::run);
@@ -590,8 +654,15 @@ public final class GetHooked {
             if (why != null) refuse(file.id, why);
         }
 
-        @Override public ModSettings settings() {
-            if (settings == null) settings = new ModSettings(dir.resolve("settings").resolve(file.id + ".properties"), file.defaults);
+        /** The file with the settings; a part's are in its mod's. */
+        ModSettings saved() {
+            if (whole != null) return whole.saved();
+            if (saved == null) saved = new ModSettings(dir.resolve("settings").resolve(file.id + ".properties"), file.defaults);
+            return saved;
+        }
+
+        @Override public Settings settings() {
+            if (settings == null) settings = whole == null ? saved() : saved().under(file.key + ".");
             return settings;
         }
 
@@ -780,7 +851,7 @@ public final class GetHooked {
         }
 
         @Override public Path folder() {
-            Path p = dir.resolve("data").resolve(file.id);
+            Path p = whole == null ? dir.resolve("data").resolve(file.id) : dir.resolve("data").resolve(whole.file.id).resolve(file.key);
             try { Files.createDirectories(p); } catch (IOException e) { throw new java.io.UncheckedIOException(e); }
             return p;
         }

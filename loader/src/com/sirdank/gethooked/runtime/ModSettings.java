@@ -49,6 +49,17 @@ final class ModSettings implements ModContext.Settings {
 
     @Override public synchronized void set(String key, String value) { saved.setProperty(key, value); write(); }
 
+    /** The settings of a part, by the names it knows them under. */
+    ModContext.Settings under(String prefix) {
+        return new ModContext.Settings() {
+            @Override public String get(String key) { return ModSettings.this.get(prefix + key); }
+            @Override public String get(String key, String fallback) { return ModSettings.this.get(prefix + key, fallback); }
+            @Override public int number(String key) { return ModSettings.this.number(prefix + key); }
+            @Override public void set(String key, String value) { ModSettings.this.set(prefix + key, value); }
+            @Override public Set<String> keys() { return ModSettings.this.keys().stream().filter(k -> k.startsWith(prefix)).map(k -> k.substring(prefix.length())).collect(java.util.stream.Collectors.toUnmodifiableSet()); }
+        };
+    }
+
     /** Back to what mod.json says. */
     synchronized void reset(Set<String> keys) { keys.forEach(saved::remove); write(); }
 
