@@ -6,7 +6,7 @@ import java.nio.file.*;
 import java.util.*;
 
 /**
- * Lists the lockboxes a game update brought or took, for Lockbox info: what is inside them is not in the game's files.
+ * Lists the lockboxes a game update brought or took, for Item tools' lockbox contents: those are not in the game's files.
  * Only reads the game's folder. With --write, lockboxes.txt becomes the list of this game.
  *
  *     java -cp "<game>/code/*" mods/tools/Lockboxes.java "<game>" mods/tools/lockboxes.txt [--write]

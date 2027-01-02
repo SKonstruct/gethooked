@@ -1,0 +1,35 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.2.0", "id": "fewer-interruptions", "name": "Fewer interruptions", "version": "1.0.0",
+  "author": "SKonstruct, with ideas by rrrrex and Leego (Spiral Studio)",
+  "description": "No news windows by themselves, no fading around loading screens, and 30 idle minutes instead of 15 before the game logs you off. Each part has its own switch.",
+  "settings": [
+    {"key": "news", "name": "No news", "hint": "News and event windows no longer open by themselves. Their buttons still open them.", "type": "switch", "default": true},
+    {"key": "fade", "name": "No loading fade", "hint": "Loading screens come and go at once.", "type": "switch", "default": true},
+    {"key": "idle", "name": "Longer idle time", "hint": "The game logs you off after 30 idle minutes, not after 15. Others still see you as away after 3.", "type": "switch", "default": true}
+  ],
+  "parts": [
+    {"key": "news", "was": "no-news", "entry": "nonews.NoNews",
+      "requires": ["@opens"],
+      "symbols": {
+        "hud": {"kind": "class", "package": "com.threerings.projectx.client", "strings": ["ui/hud_v2/parts/interface_crowns.dat", "ui/hud_v2/parts/interface_crowns_spent.dat"]},
+        "tab": {"kind": "method", "in": "@hud", "params": ["com.threerings.projectx.client.UplinkWindow$Tab"], "returns": "void"},
+        "opens": {"kind": "method", "in": "@hud", "params": ["boolean"], "returns": "void", "calls": ["@tab"]}
+      },
+      "patches": {"opens": {"in": "@opens", "at": "enter", "cancel": true}}},
+    {"key": "fade", "was": "no-loading-fade", "entry": "nofade.NoFade",
+      "symbols": {
+        "phases": {"kind": "class", "package": "com.threerings.opengl", "strings": ["Invalid phase parameter."], "members": [{"kind": "method", "name": "tick"}]},
+        "phases.tick": {"kind": "method", "in": "@phases", "name": "tick", "params": ["float"], "returns": "void"}
+      },
+      "patches": {"step": {"in": "@phases.tick", "at": "enter", "args": true}}},
+    {"key": "idle", "was": "idle-timer", "entry": "idletimer.IdleTimer",
+      "symbols": {
+        "check": {"kind": "method", "name": "expired", "params": [], "returns": "void", "strings": ["Client idled out."]},
+        "active": {"kind": "method", "in": "@check", "name": "eventDispatched", "params": ["*"], "returns": "void"}
+      },
+      "patches": {
+        "check": {"in": "@check", "at": "enter", "cancel": true},
+        "active": {"in": "@active", "at": "enter"}
+      }}
+  ]
+}}

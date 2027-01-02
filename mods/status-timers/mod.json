@@ -1,6 +1,0 @@
-{"mod": {
-  "type": "code", "api": 1, "id": "status-timers", "name": "Status timers", "version": "1.0.0",
-  "author": "SKonstruct", "description": "Shows at the top left how many seconds fire, shock and other conditions stay on your knight, the same numbers as in the party list.",
-  "entry": "statustimers.StatusTimers",
-  "requires": ["status", "tick", "hud"]
-}}

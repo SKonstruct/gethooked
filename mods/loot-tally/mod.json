@@ -1,8 +1,0 @@
-{"mod": {
-  "type": "code", "api": 1, "loader": "2.0.0", "id": "loot-tally", "name": "Loot tally", "version": "1.0.1",
-  "author": "SKonstruct", "description": "Counts the crowns and items of a run. The crowns are at the top left, /loot lists the items of the current or last run.",
-  "commands": [{"command": "/loot", "does": "The crowns and items of the current or last run"}],
-  "entry": "loottally.LootTally",
-  "requires": ["place", "tick", "player", "hud", "chat.command"],
-  "settings": [{"key": "tell", "name": "Write the result in chat after a run", "hint": "Only you see it.", "type": "switch", "default": true}]
-}}

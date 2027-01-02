@@ -1,0 +1,103 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.2.0", "id": "items", "name": "Item tools", "version": "1.0.0",
+  "author": "SKonstruct, with ideas by rrrrex and Leego (Spiral Studio)",
+  "description": "More to read about items: what they cost in auctions, how they compare with what you wear, what a lockbox can hold, what a recipe still needs, and a list to try on any item. Each part has its own switch.",
+  "commands": [
+    {"command": "/prices <name>", "does": "Auction prices seen for items with this in their name"},
+    {"command": "/recipe", "does": "Your recipes, to pin one on the screen"},
+    {"command": "/recipe <name>", "does": "Recipes with this in their name"},
+    {"command": "/pandora", "does": "Items to try on, by kind"},
+    {"command": "/pandora <name>", "does": "Items with this in their name"}
+  ],
+  "uses": ["files", "game"],
+  "settings": [
+    {"key": "prices", "name": "Price memory", "hint": "Remembers the buy prices of auctions you look at, and shows the average in the text of an item. Gear with unique variants is left out.", "type": "switch", "default": true},
+    {"key": "prices.days", "name": "Days the average covers", "hint": "0 for everything seen so far. Older prices are kept either way, up to 300 for each item.", "type": "number", "default": 30, "min": 0, "max": 3650},
+    {"key": "compare", "name": "Gear compare", "hint": "Compares gear in a slot with what you wear, for example in a trade. The game does this in its lists by itself.", "type": "switch", "default": true},
+    {"key": "compare.always", "name": "Always compare", "hint": "Off: only while you hold the key.", "type": "switch", "default": false},
+    {"key": "compare.key", "name": "Key to hold", "type": "choice", "options": ["Shift", "Ctrl", "Alt"], "default": "Shift"},
+    {"key": "lockboxes", "name": "Lockbox contents", "hint": "What can be inside a lockbox and how likely it is, in its text. From an old drop table: the game does not say, so it may have changed.", "type": "switch", "default": true},
+    {"key": "recipes", "name": "Recipe tracker", "hint": "/recipe: pin up to three recipes. The screen then lists what they need and how much of it you have.", "type": "switch", "default": true},
+    {"key": "recipes.missing", "name": "Only list what is missing", "type": "switch", "default": false},
+    {"key": "recipes.left", "name": "List: distance from the left", "type": "number", "default": 12, "min": 0, "max": 4000},
+    {"key": "recipes.top", "name": "List: distance from the top", "type": "number", "default": 260, "min": 0, "max": 4000},
+    {"key": "pandora", "name": "Pandora", "hint": "/pandora: try on any weapon, armour or costume in the game's own preview window. Nobody else sees it.", "type": "switch", "default": true}
+  ],
+  "parts": [
+    {"key": "prices", "entry": "pricememory.PriceMemory",
+      "requires": ["scene", "tick", "chat.command", "@row", "@tip", "@listing.reference", "@reference.item", "@item.make", "@item.variants"],
+      "symbols": {
+        "auctions": {"kind": "class", "package": "com.threerings.projectx.auction.client", "strings": ["m.loading"]},
+        "page": {"kind": "method", "in": "@auctions", "params": ["java.util.List"], "returns": "void"},
+        "row": {"kind": "method", "in": "@auctions", "params": ["com.threerings.projectx.auction.data.ListingInfo"], "returns": "void", "calledBy": "@page"},
+        "listing.id": {"kind": "field", "in": "com.threerings.projectx.auction.data.ListingInfo", "name": "auctionId", "type": "long"},
+        "listing.price": {"kind": "field", "in": "com.threerings.projectx.auction.data.ListingInfo", "name": "buyPrice", "type": "int"},
+        "listing.count": {"kind": "field", "in": "com.threerings.projectx.auction.data.ListingInfo", "name": "count", "type": "int"},
+        "listing.item": {"kind": "field", "in": "com.threerings.projectx.auction.data.ListingInfo", "name": "configId", "type": "int"},
+        "listing.args": {"kind": "field", "in": "com.threerings.projectx.auction.data.ListingInfo", "name": "args"},
+        "tools": {"kind": "class", "package": "com.threerings.projectx.auction", "members": [{"kind": "method", "static": true, "params": ["*", "int", "byte[]"], "returns": "com.threerings.config.ConfigReference"}]},
+        "listing.reference": {"kind": "method", "in": "@tools", "static": true, "params": ["*", "int", "byte[]"], "returns": "com.threerings.config.ConfigReference"},
+        "reference.item": {"kind": "method", "in": "@item", "static": true, "params": ["@configs", "com.threerings.config.ConfigReference"], "returns": "com.threerings.projectx.item.config.ItemConfig"},
+        "item.make": {"kind": "method", "in": "com.threerings.projectx.item.config.ItemConfig", "params": ["*", "int", "com.threerings.config.ConfigReference"], "returns": "@item"},
+        "item.variants": {"kind": "field", "in": "com.threerings.projectx.item.data.LevelItem", "name": "_variants"},
+        "flavor": {"kind": "method", "in": "com.threerings.projectx.item.config.ItemConfig", "name": "getFlavorKey", "params": [], "returns": "String"},
+        "tip": {"kind": "method", "in": "com.threerings.projectx.item.config.ItemConfig", "params": ["@ctx", "*", "@item"], "returns": "String", "calls": ["@flavor"]},
+        "recipe": {"kind": "method", "in": "com.threerings.projectx.item.config.ItemConfig$Recipe", "params": ["@ctx", "*", "@item"], "returns": "String", "strings": ["m.known_recipe"]}
+      },
+      "patches": {
+        "listed": {"in": "@row", "at": "enter"},
+        "tip": {"in": "@tip", "at": "enter"}, "tip.text": {"in": "@tip", "at": "exit", "result": true},
+        "recipe": {"in": "@recipe", "at": "enter"}, "recipe.text": {"in": "@recipe", "at": "exit", "result": true}
+      }},
+    {"key": "compare", "entry": "gearcompare.GearCompare",
+      "requires": ["keys", "scene", "tick", "@tip", "@worn", "@compare", "@frame", "@hovered", "@tip.changed"],
+      "symbols": {
+        "slot": {"kind": "class", "package": "com.threerings.projectx.item.client", "strings": ["ui/icon/inventory/icon_cursedweapon.png"]},
+        "tip": {"kind": "method", "in": "@slot", "static": true, "params": ["@ctx", "@item", "java.lang.Integer", "*", "int"]},
+        "worn": {"kind": "method", "in": "@slot", "static": true, "params": ["@ctx", "@item"], "returns": "com.threerings.projectx.item.data.LevelItem"},
+        "frame": {"kind": "method", "in": "@slot", "static": true, "params": ["@ctx", "*", "*", "int"]},
+        "compare": {"kind": "method", "in": "com.threerings.projectx.item.config.ItemConfig$Level", "params": ["@ctx", "com.threerings.projectx.item.data.LevelItem", "com.threerings.projectx.item.data.LevelItem", "boolean"], "strings": ["ui/window/tooltip_compare.dat"]},
+        "hovered": {"kind": "field", "in": "@root", "name": "_hcomponent"},
+        "tip.changed": {"kind": "method", "in": "@root", "name": "tipTextChanged", "params": ["*"], "returns": "void"}
+      },
+      "patches": {"tip": {"in": "@tip", "at": "enter", "cancel": true}}},
+    {"key": "lockboxes", "was": "lockbox-info", "entry": "lockboxinfo.LockboxInfo",
+      "requires": ["@nameKey", "@code"],
+      "symbols": {
+        "lockbox": {"kind": "class", "name": "com.threerings.projectx.item.config.ItemConfig$Lockbox"},
+        "text": {"kind": "method", "in": "@lockbox", "returns": "String", "params": ["*", "*", "com.threerings.projectx.item.data.Item"], "strings": ["m.box_variant"]},
+        "nameKey": {"kind": "method", "in": "com.threerings.projectx.item.config.ItemConfig$Original", "name": "getNameKey", "params": [], "returns": "String"},
+        "code": {"kind": "field", "in": "com.threerings.projectx.item.config.ItemConfig$Original", "name": "description", "type": "String"}
+      },
+      "patches": {"text": {"in": "@text", "at": "exit", "result": true}}},
+    {"key": "recipes", "entry": "recipetracker.RecipeTracker",
+      "requires": ["scene", "place", "tick", "hud", "panel", "player", "chat.command", "@player.knight", "@player.recipes", "@player.stored", "@recipe.ingredients", "@recipe.makes", "@recipe.cost", "@ingredient.name", "@ingredient.fits", "@item.title"],
+      "symbols": {
+        "player.knight": {"kind": "field", "in": "@player", "name": "knight"},
+        "player.recipes": {"kind": "field", "in": "@player", "name": "recipes"},
+        "player.stored": {"kind": "method", "in": "@player", "params": ["com.threerings.projectx.item.data.ItemCodes$Location"], "returns": "java.lang.Iterable"},
+        "recipe.ingredients": {"kind": "method", "in": "com.threerings.projectx.craft.config.RecipeConfig", "params": ["@configs"], "returns": "java.lang.Iterable"},
+        "recipe.makes": {"kind": "method", "in": "com.threerings.projectx.craft.config.RecipeConfig", "params": ["@configs"], "returns": "com.threerings.projectx.item.config.ItemConfig"},
+        "recipe.cost": {"kind": "method", "in": "com.threerings.projectx.craft.config.RecipeConfig", "params": ["@configs"], "returns": "com.threerings.projectx.craft.config.RecipePropertyConfig$RecipeProps"},
+        "cost.crowns": {"kind": "field", "in": "com.threerings.projectx.craft.config.RecipePropertyConfig$RecipeProps", "name": "crowns", "type": "int"},
+        "ingredient.name": {"kind": "method", "in": "com.threerings.projectx.craft.config.IngredientConfig", "params": ["@ctx"], "returns": "String"},
+        "ingredient.fits": {"kind": "method", "in": "com.threerings.projectx.craft.config.IngredientConfig", "params": ["@configs", "@item"], "returns": "boolean"},
+        "ingredient.count": {"kind": "field", "in": "com.threerings.projectx.craft.config.IngredientConfig", "name": "count", "type": "int"},
+        "item.title": {"kind": "method", "in": "com.threerings.projectx.item.config.ItemConfig", "params": ["@ctx"], "returns": "String", "calls": ["@ctx.text"]},
+        "item.recipe": {"kind": "field", "in": "com.threerings.projectx.item.config.ItemConfig$Recipe", "name": "recipe"},
+        "recipe.text": {"kind": "method", "in": "com.threerings.projectx.item.config.ItemConfig$Recipe", "params": ["@ctx", "*", "@item"], "returns": "String", "strings": ["m.known_recipe"]}
+      },
+      "patches": {"looked": {"in": "@recipe.text", "at": "enter"}}},
+    {"key": "pandora", "was": "pandora", "entry": "pandora.Pandora",
+      "requires": ["place", "panel", "chat.command", "@preview", "@ctx.previews", "@group.names"],
+      "symbols": {
+        "configs.group": {"kind": "method", "in": "com.threerings.config.ConfigManager", "params": ["java.lang.Class"], "returns": "com.threerings.config.ConfigGroup"},
+        "group.names": {"kind": "method", "in": "com.threerings.config.ConfigGroup", "params": [], "returns": "java.util.Set"},
+        "item.title": {"kind": "method", "in": "com.threerings.projectx.item.config.ItemConfig", "params": ["@ctx"], "returns": "String", "calls": ["@ctx.text"]},
+        "item.key": {"kind": "method", "in": "com.threerings.projectx.item.config.ItemConfig", "name": "getNameKey", "params": [], "returns": "String"},
+        "previews": {"kind": "class", "package": "com.threerings.projectx.client", "members": [{"kind": "method", "params": ["com.threerings.projectx.shop.config.GoodConfig"], "returns": "void"}, {"kind": "method", "params": ["com.threerings.projectx.sprites.data.BattleSprite"], "returns": "boolean"}, {"kind": "method", "params": ["com.threerings.config.ConfigReference"], "returns": "boolean"}]},
+        "ctx.previews": {"kind": "method", "in": "@ctx", "params": [], "returns": "@previews"},
+        "preview": {"kind": "method", "in": "@previews", "params": ["com.threerings.config.ConfigReference"], "returns": "boolean"}
+      }}
+  ]
+}}

@@ -1,9 +1,0 @@
-{"mod": {
-  "type": "code", "api": 1, "id": "loot-filter", "name": "Loot filter", "version": "1.0.0",
-  "author": "SKonstruct, idea by Leego (Spiral Studio)", "description": "Hides \"You have obtained\" lines in levels, so chat stays readable. You choose which. What lies on the ground still shows.",
-  "entry": "lootfilter.LootFilter",
-  "requires": ["chat.filter", "place"],
-  "settings": [
-    {"key": "hide", "name": "Hide lines with these words", "hint": "Separated by commas, as the game writes them in your language. Empty hides all loot lines.", "type": "text", "default": "Material, Mineral, Rarity"},
-    {"key": "keep", "name": "But always show these", "hint": "Separated by commas.", "type": "text", "default": "Orb of Alchemy, Radiant, Spark of Life"}]
-}}

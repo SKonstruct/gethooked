@@ -6,7 +6,10 @@ Durable decisions and gotchas that the code, README and git history do not carry
 - One repository since 2.0.0: skgfx, skloader and code-mods went into it, and it was started again with a single commit. No new `SKonstruct/skloader` is ever made, or GitHub's redirect from the old name ends.
 - `SKonstruct/skgfx` keeps skgfx's history up to 1.2.0 and is archived; the owner deletes it later. App versions that fetch the submodule from there no longer build then.
 - code-mods came in too (owner, 2026-12-30), as `mods/` and `template/`, and its own repository is deleted. The index pins the released gethooked of `VERSION`; CI takes the checksum from that release, nobody writes it down.
+- One exception to "no extra network requests" (owner, 2027-01-02): a single mod of its own, Community, off until the player switches it on, may talk to the owner's own server. No other mod gets `network`, and it sends no knight name, chat or other players' data.
 - The owner's rules for mods: no extra network requests and nothing sent for the player; one listed game command per real click or key press, never from a timer; no mod shows more than the game does.
+- Few mods, not many (owner, 2027-01-02): mods that touch the same area are parts of one mod, renamed wider when needed; a new idea starts as a part. That is what `parts` in `mod.json` is for. A new mod id arrives switched off in SKradle, so a merge costs players one click.
+- Lockbox chances are an old drop table (rrrrex, 2027-01-02: the client has no rates), and the texts have to say so.
 - skgfx keeps its name as a module. One version for both, starting at 2.0.0. skgfx's `v1.*` tags stay out: pushed here, they would start the release job.
 - The loader is to come to the SKapsule apps later; mods may stay off there at first (then it is simply not built in).
 

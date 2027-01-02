@@ -29,7 +29,7 @@ THE SOFTWARE.
 
 ## Emote clips
 
-The 50 emote clips in `mods/emote-wheel/res` are by Punch & Vise / Stormy and stay the author's: they are not under this
+The 50 emote clips in `mods/my-knight/res` are by Punch & Vise / Stormy and stay the author's: they are not under this
 repository's license.
 
 ## XZ for Java

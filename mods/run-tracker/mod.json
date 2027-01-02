@@ -1,0 +1,55 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.2.0", "id": "run-tracker", "name": "Run tracker", "version": "1.0.0",
+  "author": "SKonstruct, with an idea by Leego (Spiral Studio)",
+  "description": "What happens in a run: time in each place, level times with your best ones, loot, damage, a summary of the session and the crowns of each day. Each part has its own switch.",
+  "uses": ["files", "game"],
+  "commands": [
+    {"command": "/splits", "does": "The times of the current or last run"},
+    {"command": "/splits best", "does": "Your best time for each level"},
+    {"command": "/loot", "does": "The crowns and items of the current or last run"},
+    {"command": "/damage", "does": "The damage of each weapon in the current or last run"},
+    {"command": "/session", "does": "Time played, levels and crowns since the game started"},
+    {"command": "/crowns", "does": "Crowns earned and spent on each of the last 7 days"},
+    {"command": "/crowns <days>", "does": "The same for more days"}
+  ],
+  "settings": [
+    {"key": "place", "name": "Place timer", "hint": "The name of the place you are in and how long you have been there, at the top left.", "type": "switch", "default": true},
+    {"key": "splits", "name": "Level times", "hint": "Times every level and the whole run, and keeps your best times. /splits shows them.", "type": "switch", "default": true},
+    {"key": "splits.show", "name": "Show the times on screen", "type": "switch", "default": true},
+    {"key": "splits.tell", "name": "Write a line in chat after each level", "hint": "Only you see it.", "type": "switch", "default": true},
+    {"key": "loot", "name": "Loot", "hint": "Counts the crowns and items of a run. /loot lists them.", "type": "switch", "default": true},
+    {"key": "loot.tell", "name": "Write the result in chat after a run", "hint": "Only you see it.", "type": "switch", "default": true},
+    {"key": "damage", "name": "Damage", "hint": "Adds up the damage numbers of your hits for each weapon. A hit counts for the weapon in your hand when it lands. /damage lists them.", "type": "switch", "default": true},
+    {"key": "damage.show", "name": "Show the total on screen", "type": "switch", "default": false},
+    {"key": "damage.tell", "name": "Write the result in chat after a run", "hint": "Only you see it.", "type": "switch", "default": true},
+    {"key": "session", "name": "Session summary", "hint": "/session: time played, levels and crowns since the game started.", "type": "switch", "default": true},
+    {"key": "session.crowns", "name": "Crown history", "hint": "/crowns: what each of your knights earned and spent on each day. Kept in crowns.csv on this computer and sent nowhere.", "type": "switch", "default": true}
+  ],
+  "parts": [
+    {"key": "place", "was": "place-timer", "entry": "placetimer.PlaceTimer",
+      "requires": ["place", "place.title", "tick", "hud"]},
+    {"key": "splits", "was": "run-splits", "entry": "runsplits.RunSplits",
+      "requires": ["place", "place.title", "tick", "hud", "chat.command"],
+      "symbols": {
+        "end": {"kind": "method", "in": "com.threerings.projectx.dungeon.client.EndOfLevelWindow", "name": "wasAdded", "params": [], "returns": "void"},
+        "mission": {"kind": "class", "package": "com.threerings.projectx.mission.client", "strings": ["ui/mission/parts/part_missioncomplete.dat", "ui/mission/parts/interface_missioncomplete-fx.dat"]},
+        "mission.added": {"kind": "method", "in": "@mission", "name": "wasAdded", "params": [], "returns": "void"}
+      },
+      "patches": {"end": {"in": "@end", "at": "enter"}, "mission": {"in": "@mission.added", "at": "enter"}}},
+    {"key": "loot", "was": "loot-tally", "entry": "loottally.LootTally",
+      "requires": ["place", "tick", "player", "hud", "chat.command"]},
+    {"key": "damage", "entry": "damagetally.DamageTally",
+      "requires": ["place", "hud", "chat.command", "knight", "@hit", "@hit.amount", "@hit.source", "@hit.heal"],
+      "symbols": {
+        "monster": {"kind": "class", "package": "com.threerings.projectx.dungeon", "strings": ["particle/fx_gethit_monster-scaled.dat"]},
+        "hit": {"kind": "method", "in": "@monster", "params": ["com.threerings.projectx.dungeon.data.effect.DamageEffect", "*", "*", "*"], "returns": "void", "strings": ["particle/fx_gethit_monster-scaled.dat"]},
+        "hit.amount": {"kind": "field", "in": "com.threerings.projectx.dungeon.data.effect.DamageEffect", "name": "_amount", "type": "int"},
+        "hit.source": {"kind": "field", "in": "com.threerings.projectx.dungeon.data.effect.DamageEffect", "name": "_sourceId", "type": "int"},
+        "hit.heal": {"kind": "field", "in": "com.threerings.projectx.dungeon.data.effect.DamageEffect", "name": "_heal", "type": "boolean"}
+      },
+      "patches": {"hit": {"in": "@hit", "at": "enter"}}},
+    {"key": "session", "was": "session-summary", "entry": "session.SessionSummary",
+      "requires": ["place", "place.title", "tick", "chat.command"],
+      "symbols": {"player.knight": {"kind": "field", "in": "@player", "name": "knight"}}}
+  ]
+}}

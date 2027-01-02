@@ -1,6 +1,0 @@
-{"mod": {
-  "type": "code", "api": 1, "id": "place-timer", "name": "Place timer", "version": "1.1.0",
-  "author": "SKonstruct", "description": "Shows at the top left the name of the level or place you are in and how long you have been there.",
-  "entry": "placetimer.PlaceTimer",
-  "requires": ["place", "place.title", "tick", "hud"]
-}}

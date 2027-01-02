@@ -32,5 +32,5 @@ Copyright (c) 2026 SirDank.
 
 This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not
 distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. See [LICENSE](LICENSE). The sharpening shader follows AMD FidelityFX CAS; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-skgfx versions before 1.2.0 stay under the MIT License. The emote clips in `mods/emote-wheel/res` are not under this
+skgfx versions before 1.2.0 stay under the MIT License. The emote clips in `mods/my-knight/res` are not under this
 license, see the notices.

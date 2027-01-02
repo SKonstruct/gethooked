@@ -1,0 +1,50 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.2.0", "id": "chat-tools", "name": "Chat tools", "version": "1.0.0",
+  "author": "SKonstruct, with ideas by Leego (Spiral Studio) and from Desktop Whisper Notifications",
+  "description": "Notifications while the game is in the background, a list of the trades you look for, a log of chat to search, and fewer loot lines. Each part has its own switch.",
+  "commands": [
+    {"command": "/trades", "does": "The trade lines it collected"},
+    {"command": "/trades add <item>", "does": "Looks for this item too"},
+    {"command": "/trades remove <item>", "does": "No longer looks for this item"},
+    {"command": "/find <words>", "does": "The last chat lines with all of these words"}
+  ],
+  "uses": ["files", "game"],
+  "settings": [
+    {"key": "alerts", "name": "Notifications", "hint": "From your computer, while the game is in the background.", "type": "switch", "default": true},
+    {"key": "alerts.whispers", "name": "Whispers", "type": "switch", "default": true},
+    {"key": "alerts.invites", "name": "Party invitations", "type": "switch", "default": true},
+    {"key": "alerts.trades", "name": "Trade requests", "type": "switch", "default": true},
+    {"key": "alerts.name", "name": "Your name in guild chat", "type": "switch", "default": true},
+    {"key": "alerts.words", "name": "Other names you go by", "hint": "Separated by commas.", "type": "text", "default": ""},
+    {"key": "alerts.text", "name": "Show what they wrote", "hint": "Off shows only who it was.", "type": "switch", "default": true},
+    {"key": "alerts.always", "name": "Also while you are in the game", "type": "switch", "default": false},
+    {"key": "trades", "name": "Trade watch", "hint": "Collects trade lines that mention what you look for. /trades shows them.", "type": "switch", "default": true},
+    {"key": "trades.words", "name": "What to look for", "hint": "Separated by commas. Several words together must all be in the line, in any order.", "type": "text", "default": ""},
+    {"key": "trades.own", "name": "Look in all chat, not only in trade chat", "type": "switch", "default": false},
+    {"key": "log", "name": "Chat log", "hint": "Saves chat to a text file for each day on your computer. /find searches it.", "type": "switch", "default": false},
+    {"key": "log.whispers", "name": "Save whispers", "type": "switch", "default": true},
+    {"key": "log.system", "name": "Save lines of the game", "hint": "Loot, joins, warnings and the like.", "type": "switch", "default": true},
+    {"key": "log.results", "name": "Lines that /find shows", "type": "number", "default": 8, "min": 1, "max": 50},
+    {"key": "filter", "name": "Loot filter", "hint": "Hides the \"You have obtained\" lines you choose, in levels only.", "type": "switch", "default": false},
+    {"key": "filter.hide", "name": "Hide lines with these words", "hint": "Separated by commas, as the game writes them in your language. Empty hides all loot lines.", "type": "text", "default": "Material, Mineral, Rarity"},
+    {"key": "filter.keep", "name": "But always show these", "hint": "Separated by commas.", "type": "text", "default": "Orb of Alchemy, Radiant, Spark of Life"}
+  ],
+  "parts": [
+    {"key": "alerts", "was": "whisper-alert", "entry": "whisperalert.WhisperAlert",
+      "requires": ["chat.receive", "desktop"],
+      "symbols": {
+        "player.knight": {"kind": "field", "in": "@player", "name": "knight"},
+        "player.notices": {"kind": "field", "in": "@player", "name": "notifications"},
+        "notice.key": {"kind": "method", "in": "com.threerings.projectx.social.data.Notification", "name": "getKey", "params": [], "returns": "String"},
+        "invite.members": {"kind": "field", "in": "com.threerings.projectx.social.data.Notification$PartyInvite", "inherited": true, "name": "members"},
+        "invite.by": {"kind": "field", "in": "com.threerings.projectx.social.data.Notification$PartyInvite", "name": "inviterIndex", "type": "int"},
+        "trade.name": {"kind": "field", "in": "com.threerings.projectx.social.data.Notification$TradeRequest", "name": "name"}
+      }},
+    {"key": "trades", "was": "trade-watch", "entry": "tradewatch.TradeWatch",
+      "requires": ["chat.receive", "chat.command", "hud"]},
+    {"key": "log", "was": "chat-log", "entry": "chatlog.ChatLog",
+      "requires": ["chat.receive", "chat.command", "tick"]},
+    {"key": "filter", "was": "loot-filter", "entry": "lootfilter.LootFilter",
+      "requires": ["chat.filter", "place"]}
+  ]
+}}

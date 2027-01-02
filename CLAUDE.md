@@ -10,7 +10,7 @@ Things that hook into Spiral Knights; the graphics and the loader run without ea
 
 - **skgfx**, the graphics: a desktop Java agent (`skgfx/desktop/`, Maven, JDK 25, LWJGL call-site rewriting) and one C present pass (`skgfx/mobile/skgfx.c`, shared by the SKapsule apps as a submodule). It keeps that name in its jar, package, `skgfx.*` properties and `skgfx_*` functions.
 - **gethooked**, the loader for code mods (`loader/`, plain `javac` and shell scripts, JDK 24+). skgfx must never depend on it.
-- **The code mods** (`mods/`, one folder each, built by `mods/build.py`) and a `template/` for a mod of one's own.
+- **The code mods** (`mods/`, one folder each, with several `parts` where mods touch the same area, built by `mods/build.py`) and a `template/` for a mod of one's own.
 
 ## Build and verify
 

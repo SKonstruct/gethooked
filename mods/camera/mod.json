@@ -1,0 +1,39 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.2.0", "id": "camera", "name": "Camera", "version": "1.0.0",
+  "author": "SKonstruct, with ideas by rrrrex and Punch & Vise / Stormy",
+  "description": "Turn, tilt and zoom the camera, or fly it as a small drone. Each part has its own switch.",
+  "commands": [
+    {"command": "/fpv", "does": "Takes off with the drone, and lands it again"}
+  ],
+  "uses": ["game"],
+  "settings": [
+    {"key": "free", "name": "Free camera", "hint": "Hold Ctrl and Shift: drag turns and tilts the camera, the wheel zooms.", "type": "switch", "default": true},
+    {"key": "drone", "name": "FPV drone", "hint": "/fpv: fly a small camera drone while your knight stands still. The Land button or Escape lands.", "type": "switch", "default": true},
+    {"key": "drone.style", "name": "Flying", "type": "choice", "default": "Easy", "options": ["Easy", "Freestyle"], "hint": "Easy keeps itself level and at its height. Freestyle does flips and falls without throttle."},
+    {"key": "drone.view", "name": "Field of view in degrees", "type": "number", "default": 90, "min": 60, "max": 120}
+  ],
+  "parts": [
+    {"key": "free", "was": "free-camera", "entry": "freecamera.FreeCamera",
+      "requires": ["camera"]},
+    {"key": "drone", "was": "fpv", "entry": "fpv.Fpv",
+      "requires": ["place", "tick", "panel", "keys", "hud", "chat.command", "@orbit.transform", "@orbit.update", "knight"],
+      "symbols": {
+        "model.place": {"kind": "method", "in": "@model", "name": "getLocalTransform", "params": [], "returns": "com.threerings.math.Transform3D"},
+        "place.point": {"kind": "field", "in": "com.threerings.math.Transform3D", "name": "_translation"},
+        "actor.turn": {"kind": "field", "in": "com.threerings.tudey.data.actor.Actor", "name": "_rotation", "type": "float"},
+        "point.x": {"kind": "field", "in": "com.threerings.math.Vector3f", "name": "x", "type": "float"},
+        "point.y": {"kind": "field", "in": "com.threerings.math.Vector3f", "name": "y", "type": "float"},
+        "point.z": {"kind": "field", "in": "com.threerings.math.Vector3f", "name": "z", "type": "float"},
+        "orbit.transform": {"kind": "method", "in": "@orbit", "name": "getTransform", "params": ["com.threerings.math.Transform3D"], "returns": "void"},
+        "orbit.update": {"kind": "method", "in": "@orbit", "inherited": true, "name": "updatePosition", "params": [], "returns": "void"},
+        "orbit.lens": {"kind": "method", "in": "@orbit", "inherited": true, "name": "setPerspective", "params": ["float", "float", "float"], "returns": "void"},
+        "orbit.fov": {"kind": "field", "in": "@orbit", "inherited": true, "name": "_fovy", "type": "float"},
+        "orbit.near": {"kind": "field", "in": "@orbit", "inherited": true, "name": "_near", "type": "float"},
+        "orbit.far": {"kind": "field", "in": "@orbit", "inherited": true, "name": "_far", "type": "float"},
+        "transform.set": {"kind": "method", "in": "com.threerings.math.Transform3D", "params": ["com.threerings.math.Vector3f", "com.threerings.math.Quaternion"], "returns": "com.threerings.math.Transform3D"}
+      },
+      "patches": {
+        "look": {"in": "@orbit.transform", "at": "enter", "cancel": true}
+      }}
+  ]
+}}

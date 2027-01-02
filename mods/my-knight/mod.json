@@ -1,0 +1,102 @@
+{"mod": {
+  "type": "code", "api": 1, "loader": "2.2.0", "id": "my-knight", "name": "My knight", "version": "1.0.0",
+  "author": "SKonstruct, with ideas by The-Ball and Punch & Vise / Stormy",
+  "description": "The weapons you do not hold on your knight, an emote wheel, and journals of monsters and gear. Only you see the looks. Each part has its own switch.",
+  "commands": [
+    {"command": "/monstrology", "does": "The monsters you helped to defeat, with a title for each"},
+    {"command": "/mastery", "does": "Your rank from 1 to 30, and the gear behind it"}
+  ],
+  "uses": ["files", "game"],
+  "settings": [
+    {"key": "holster", "name": "Holster", "hint": "Swords on the back, handguns on the hips, bombs on the belt.", "type": "switch", "default": true},
+    {"key": "holster.all", "name": "All weapons", "hint": "Off: only the first one you do not hold.", "type": "switch", "default": true},
+    {"key": "holster.levels", "name": "Also in levels", "type": "switch", "default": true},
+    {"key": "holster.shield", "name": "Shield in hand in towns", "type": "switch", "default": true},
+    {"key": "holster.others", "name": "Other knights too", "hint": "In levels, after they switch weapons.", "type": "switch", "default": true},
+    {"key": "wheel", "name": "Emote wheel", "hint": "G opens a ring of places to travel to and one of emotes, 50 of them with movements the game does not have.", "type": "switch", "default": true},
+    {"key": "wheel.key", "name": "Key", "hint": "One letter or digit. It does nothing while you write in chat.", "type": "text", "default": "G"},
+    {"key": "wheel.travel", "name": "Places to show first", "hint": "Separated by commas, as you type them in chat. The others follow from A to Z.", "type": "text", "default": "haven, townsquare, bazaar, arcade, garrison, auction, readyroom, alchemy, hoh, training, lab, guildhall, punch, vise, bechamel, sybil"},
+    {"key": "wheel.first", "name": "Emotes to show first", "hint": "Separated by commas, as you type them in chat. The others follow from A to Z.", "type": "text", "default": "hello, wave, cheer, dance, thank, yes, no, sorry, laugh, bow, follow, goodbye"},
+    {"key": "wheel.stay", "name": "Keep the wheel open after a choice", "type": "switch", "default": false},
+    {"key": "book", "name": "Knight book", "hint": "/monstrology counts the monsters you helped to defeat, /mastery ranks you by your gear at level 10.", "type": "switch", "default": true},
+    {"key": "book.tell", "name": "Write a line in chat for a new title or rank", "hint": "Only you see it.", "type": "switch", "default": true},
+    {"key": "book.glow", "name": "Glow on a practised weapon", "hint": "A sword or handgun with 25 defeats to its name glows in your hand. Only you see it.", "type": "switch", "default": true}
+  ],
+  "parts": [
+    {"key": "holster", "was": "holster", "entry": "holster.Holster",
+      "requires": ["place", "tick", "knight", "@model", "@model.add", "@player.slot", "@player.weapons"],
+      "symbols": {
+        "player.slot": {"kind": "method", "in": "@player", "params": ["int"], "returns": "com.threerings.projectx.item.data.LevelItem"},
+        "player.weapons": {"kind": "field", "in": "@player", "name": "weaponSlots", "type": "int"},
+        "item.key": {"kind": "method", "in": "@item", "name": "getKey", "params": []},
+        "weapon.model": {"kind": "field", "in": "com.threerings.projectx.item.config.ItemConfig$Weapon", "name": "model"},
+        "knight.look": {"kind": "method", "in": "com.threerings.projectx.client.sprite.KnightSprite", "params": [], "returns": "com.threerings.opengl.model.config.ArticulatedConfig"},
+        "look.parts": {"kind": "field", "in": "com.threerings.opengl.model.config.ArticulatedConfig", "name": "attachments"},
+        "part.bone": {"kind": "field", "in": "com.threerings.opengl.model.config.ArticulatedConfig$Attachment", "name": "node"},
+        "part.model": {"kind": "field", "in": "com.threerings.opengl.model.config.ArticulatedConfig$Attachment", "name": "model"},
+        "model.add": {"kind": "method", "in": "@model", "name": "attach", "params": ["String", "@model", "boolean"], "returns": "void"},
+        "model.visible": {"kind": "method", "in": "@model", "name": "setVisible", "params": ["boolean"], "returns": "void"},
+        "colored": {"kind": "method", "in": "com.threerings.projectx.item.config.ItemConfig", "params": ["int", "com.threerings.config.ConfigReference"], "returns": "com.threerings.config.ConfigReference", "strings": ["Colorization"]},
+        "knight.color": {"kind": "method", "in": "com.threerings.projectx.client.sprite.KnightSprite", "params": [], "returns": "int", "numbers": [536]},
+        "knight.update": {"kind": "method", "in": "com.threerings.projectx.client.sprite.KnightSprite", "params": ["com.threerings.tudey.data.actor.Actor"], "returns": "void"},
+        "knight.dispose": {"kind": "method", "in": "com.threerings.projectx.client.sprite.KnightSprite", "name": "dispose", "params": [], "returns": "void"},
+        "model.place": {"kind": "method", "in": "@model", "name": "setLocalTransform", "params": ["com.threerings.math.Transform3D"], "returns": "void"},
+        "transform": {"kind": "method", "in": "com.threerings.math.Transform3D", "name": "<init>", "params": ["com.threerings.math.Vector3f", "com.threerings.math.Quaternion", "float"]}
+      },
+      "patches": {"updated": {"in": "@knight.update", "at": "enter"}, "gone": {"in": "@knight.dispose", "at": "enter"}}},
+    {"key": "wheel", "was": "emote-wheel", "entry": "emotewheel.EmoteWheel",
+      "requires": ["emote", "travel", "panel", "keys", "place", "tick", "@knight.say", "@files.stream", "@model.animation", "knight"],
+      "symbols": {
+        "configs.files": {"kind": "method", "in": "com.threerings.config.ConfigManager", "name": "getResourceManager", "params": []},
+        "files": {"kind": "class", "returnOf": "@configs.files"},
+        "files.file": {"kind": "method", "in": "@files", "params": ["String"], "returns": "java.io.File"},
+        "files.path": {"kind": "method", "in": "@files", "params": ["String"], "returns": "String"},
+        "files.stream": {"kind": "method", "in": "@files", "params": ["String"], "returns": "java.io.InputStream", "calls": ["@files.path", "@files.file"]},
+        "knight.say": {"kind": "method", "in": "com.threerings.projectx.client.sprite.KnightSprite", "params": ["com.threerings.crowd.chat.data.UserMessage", "boolean"], "returns": "boolean"},
+        "chat.text": {"kind": "field", "in": "com.threerings.crowd.chat.data.ChatMessage", "name": "message", "type": "String"},
+        "actor.at": {"kind": "field", "in": "com.threerings.tudey.data.actor.Actor", "name": "_translation"},
+        "vector.x": {"kind": "field", "in": "com.threerings.math.Vector2f", "name": "x", "type": "float"},
+        "vector.y": {"kind": "field", "in": "com.threerings.math.Vector2f", "name": "y", "type": "float"},
+        "model.animation": {"kind": "method", "in": "@model", "name": "createAnimation", "params": ["com.threerings.config.ConfigReference"]},
+        "animation": {"kind": "class", "returnOf": "@model.animation"},
+        "animation.start": {"kind": "method", "in": "@animation", "name": "start", "params": [], "returns": "void"},
+        "animation.stop": {"kind": "method", "in": "@animation", "name": "stop", "params": [], "returns": "void"},
+        "animation.playing": {"kind": "method", "in": "@animation", "name": "isPlaying", "params": [], "returns": "boolean"},
+        "gui": {"kind": "class", "returnOf": "@ctx.root"},
+        "gui.sounds": {"kind": "method", "in": "@gui", "inherited": true, "name": "getSoundGroup", "params": []},
+        "sounds": {"kind": "class", "returnOf": "@gui.sounds"},
+        "sounds.get": {"kind": "method", "in": "@sounds", "name": "getSound", "params": ["String"]},
+        "sound": {"kind": "class", "returnOf": "@sounds.get"},
+        "sound.play": {"kind": "method", "in": "@sound", "params": ["*", "boolean"], "returns": "boolean"},
+        "sound.playing": {"kind": "method", "in": "@sound", "name": "isPlaying", "params": [], "returns": "boolean"},
+        "sound.stop": {"kind": "method", "in": "@sound", "name": "stop", "params": [], "returns": "void"}
+      },
+      "patches": {
+        "said": {"in": "@knight.say", "at": "enter"},
+        "stream": {"in": "@files.stream", "at": "enter", "cancel": true}
+      }},
+    {"key": "book", "was": "knight-book", "entry": "knightbook.KnightBook",
+      "requires": ["place", "tick", "player", "panel", "chat.command", "@hit", "@change", "knight"],
+      "symbols": {
+        "monster": {"kind": "class", "package": "com.threerings.projectx.dungeon", "strings": ["particle/fx_gethit_monster-scaled.dat"]},
+        "hit": {"kind": "method", "in": "@monster", "params": ["com.threerings.projectx.dungeon.data.effect.DamageEffect"], "returns": "void"},
+        "change": {"kind": "method", "in": "@monster", "params": ["com.threerings.tudey.data.actor.Actor"], "returns": "void", "strings": ["item/drop/icon.dat"]},
+        "hit.source": {"kind": "field", "in": "com.threerings.projectx.dungeon.data.effect.DamageEffect", "name": "_sourceId", "type": "int"},
+        "hit.heal": {"kind": "field", "in": "com.threerings.projectx.dungeon.data.effect.DamageEffect", "name": "_heal", "type": "boolean"},
+        "monster.actor": {"kind": "field", "in": "@monster", "name": "_actor"},
+        "actor.config": {"kind": "method", "in": "com.threerings.tudey.data.actor.Actor", "params": [], "returns": "com.threerings.tudey.config.ActorConfig$Original"},
+        "monster.health": {"kind": "field", "in": "com.threerings.projectx.dungeon.data.actor.Monster", "name": "_healthPct", "type": "float"},
+        "monster.property": {"kind": "field", "in": "com.threerings.projectx.dungeon.config.DungeonActorConfig$Monster", "name": "property"},
+        "about": {"kind": "class", "name": "com.threerings.projectx.config.DescriptionConfig"},
+        "about.name": {"kind": "field", "in": "@about", "name": "dname", "type": "String"},
+        "about.bundle": {"kind": "method", "in": "@about", "params": [], "returns": "String", "strings": ["projectx"]},
+        "item.level": {"kind": "field", "in": "com.threerings.projectx.item.data.LevelItem", "name": "_level", "type": "int"},
+        "weapon.damage": {"kind": "field", "in": "com.threerings.projectx.item.config.ItemConfig$Weapon", "name": "attackValues"},
+        "damage.kind": {"kind": "field", "in": "com.threerings.projectx.item.config.ItemConfig$AttackValue", "name": "damageType"}
+      },
+      "patches": {
+        "hit": {"in": "@hit", "at": "enter"},
+        "change": {"in": "@change", "at": "exit"}
+      }}
+  ]
+}}
