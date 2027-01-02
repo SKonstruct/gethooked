@@ -1,7 +1,7 @@
 plugins { java }
 
 version = "1.0.0"
-val gethooked = "2.1.0"
+val gethooked = "2.2.0"
 
 repositories {
     mavenCentral()
